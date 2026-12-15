@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拾光咖啡書店｜在淺焙拿鐵的香氣裡遇見好書</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F7F3EE',      // 棉紙米白底色
+                        latte: '#EDE4D8',      // 拿鐵卡片底
+                        card: '#FCF9F5',       // 亮暖紙卡片
+                        espresso: '#6F4E37',   // 深烘焙咖啡主色
+                        espressoHover: '#583D2A',
+                        caramel: '#A47E5C',    // 焦糖拿鐵輔色
+                        cocoa: '#3E2F26',      // 深可可文字
+                        muted: '#78665A',      // 柔和次要文字
+                        line: '#DFD3C3'        // 暖色邊框
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #F7F3EE;
+            color: #3E2F26;
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+        }
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 日系極簡棉紙精裝書封質感 */
+        .washi-cover {
+            background-color: #F6F3EB;
+            background-image:
+                radial-gradient(rgba(111, 78, 55, 0.045) 1px, transparent 0),
+                radial-gradient(rgba(62, 47, 38, 0.03) 1px, transparent 0);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+            box-shadow:
+                inset 0 0 0 1px rgba(212, 200, 184, 0.8),
+                inset 4px 0 8px rgba(62, 47, 38, 0.06),
+                0 8px 20px rgba(62, 47, 38, 0.11);
+        }
+
+        .vertical-title {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 0.28em;
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        .vertical-sub {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 0.14em;
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 公告跑馬燈 */
+        @keyframes marqueeRun {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeRun 34s linear infinite;
+        }
+        .marquee-container:hover .marquee-track {
+            animation-play-state: paused;
+        }
+
+        /* 籤筒搖動動畫 */
+        @keyframes shakeLottery {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-12deg); }
+            40% { transform: rotate(12deg); }
+            60% { transform: rotate(-9deg); }
+            80% { transform: rotate(9deg); }
+        }
+        .shake-active {
+            animation: shakeLottery 0.65s ease-in-out;
+        }
+
+        /* 頁面切換淡入 */
+        .view-section {
+            display: none;
+            animation: pageFade 0.3s ease-out forwards;
+        }
+        .view-section.active {
+            display: block;
+        }
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F3EE;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBBBA8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6F4E37;
+        }
+
+        /* 隱藏橫向書架捲軸但維持流暢滑動 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+        }
+
+        /* 滾動揭示動畫 (Scroll Reveal) */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 3D 咖啡書籤塔羅翻牌特效 */
+        .tarot-perspective {
+            perspective: 1100px;
+        }
+        .tarot-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.72s cubic-bezier(0.34, 1.4, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .tarot-card.is-flipped .tarot-card-inner {
+            transform: rotateY(180deg);
+        }
+        .tarot-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1rem;
+        }
+        .tarot-back {
+            background: linear-gradient(145deg, #6F4E37 0%, #4E3626 100%);
+            border: 1.5px solid #C8A97E;
+            box-shadow: 0 10px 24px rgba(62, 47, 38, 0.16);
+        }
+        .tarot-front {
+            transform: rotateY(180deg);
+            background: #FCF9F5;
+            border: 1.5px solid #DFD3C3;
+            box-shadow: 0 12px 26px rgba(62, 47, 38, 0.14);
+        }
+        @keyframes shuffleDeckAnim {
+            0% { transform: translateX(0) rotate(0deg); }
+            30% { transform: translateX(-14px) rotate(-4deg); }
+            65% { transform: translateX(14px) rotate(4deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+        .deck-shuffling {
+            animation: shuffleDeckAnim 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-caramel selection:text-white">
+
+    <!-- 全站共用 SVG 水彩暈染濾鏡 -->
+    <svg width="0" height="0" class="hidden" aria-hidden="true">
+        <defs>
+            <filter id="washi-watercolor" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="3" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- ==========================================
+         1. 頂部固定導覽列 (Sticky Header)
+    =========================================== -->
+    <header class="sticky top-0 z-40 bg-card/95 backdrop-blur-md border-b border-line shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- 品牌標誌 -->
+                <button type="button" onclick="switchPage('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-espresso text-white flex items-center justify-center shadow-xs group-hover:bg-espressoHover transition">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-serif-tc text-xl font-bold tracking-wider text-cocoa block">拾光咖啡書店</span>
+                        <span class="text-[11px] tracking-[0.2em] text-muted block">LIGHT & LATTE BOOKS</span>
+                    </div>
+                </button>
+
+                <!-- 桌面版 6 大分頁連結 -->
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                    <button type="button" onclick="switchPage('home')" data-nav="home" class="nav-item px-3.5 py-2 rounded-xl text-sm font-medium transition">首頁</button>
+                    <button type="button" onclick="switchPage('activity')" data-nav="activity" class="nav-item px-3.5 py-2 rounded-xl text-sm font-medium transition">最新活動</button>
+                    <button type="button" onclick="switchPage('store')" data-nav="store" class="nav-item px-3.5 py-2 rounded-xl text-sm font-medium transition">門市資訊</button>
+                    <button type="button" onclick="switchPage('shop')" data-nav="shop" class="nav-item px-3.5 py-2 rounded-xl text-sm font-medium transition">線上買書</button>
+                    <button type="button" onclick="switchPage('collect')" data-nav="collect" class="nav-item px-3.5 py-2 rounded-xl text-sm font-medium transition inline-flex items-center gap-1.5">
+                        <span>收藏</span>
+                        <span id="badge-collect-desktop" class="px-1.5 py-0.2 rounded-full bg-caramel text-white text-[11px] font-bold">2</span>
+                    </button>
+                    <button type="button" onclick="switchPage('account')" data-nav="account" class="nav-item px-3.5 py-2 rounded-xl text-sm font-medium transition inline-flex items-center gap-1.5">
+                        <span>我的帳戶</span>
+                        <span id="badge-points-desktop" class="px-2 py-0.2 rounded-full bg-latte text-espresso text-[11px] font-bold border border-line">480 點</span>
+                    </button>
+                </nav>
+
+                <!-- 右側購書袋按鈕 & 手機選單 -->
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openCartDrawer()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-latte hover:bg-line/70 text-cocoa border border-line transition">
+                        <i data-lucide="shopping-bag" class="w-4 h-4 text-espresso"></i>
+                        <span class="hidden sm:inline text-sm font-medium">購書袋</span>
+                        <span id="badge-cart" class="w-5 h-5 rounded-full bg-espresso text-white text-xs font-bold flex items-center justify-center">1</span>
+                    </button>
+
+                    <button type="button" onclick="toggleMobileNav()" class="md:hidden p-2.5 rounded-xl bg-latte text-cocoa border border-line" aria-label="展開選單">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 手機版下拉選單 -->
+        <div id="mobile-nav-drawer" class="hidden md:hidden bg-card border-t border-line px-4 py-3 space-y-1 shadow-lg">
+            <button type="button" onclick="switchPage('home'); toggleMobileNav()" data-nav="home" class="mobile-nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium">首頁</button>
+            <button type="button" onclick="switchPage('activity'); toggleMobileNav()" data-nav="activity" class="mobile-nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium">最新活動</button>
+            <button type="button" onclick="switchPage('store'); toggleMobileNav()" data-nav="store" class="mobile-nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium">門市資訊</button>
+            <button type="button" onclick="switchPage('shop'); toggleMobileNav()" data-nav="shop" class="mobile-nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium">線上買書</button>
+            <button type="button" onclick="switchPage('collect'); toggleMobileNav()" data-nav="collect" class="mobile-nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex justify-between">
+                <span>收藏</span>
+                <span id="badge-collect-mobile" class="text-xs font-bold text-caramel">2 本</span>
+            </button>
+            <button type="button" onclick="switchPage('account'); toggleMobileNav()" data-nav="account" class="mobile-nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex justify-between">
+                <span>我的帳戶</span>
+                <span id="badge-points-mobile" class="text-xs font-bold text-espresso">480 點</span>
+            </button>
+        </div>
+
+        <!-- ==========================================
+             2. 導覽列正下方「公告跑馬燈」
+        =========================================== -->
+        <div class="bg-gradient-to-r from-[#EFE6DA] via-[#F5EDE3] to-[#EFE6DA] border-t border-line py-2 overflow-hidden marquee-container">
+            <div class="marquee-track text-xs text-cocoa flex items-center gap-10">
+                <button type="button" onclick="switchPage('account')" class="hover:text-espresso transition inline-flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-espresso text-white text-[10px] font-medium">每日任務</span>
+                    <span>前往「我的帳戶」完成每日簽到領 +20 點、書籤抽籤最高抽 +80 點（1 點 = NT$ 1 直接折抵買書）！</span>
+                </button>
+                <span class="text-caramel">✦</span>
+                <button type="button" onclick="switchPage('account')" class="hover:text-espresso transition inline-flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-caramel text-white text-[10px] font-medium">購書優惠</span>
+                    <span>購書袋輸入優惠碼 LATTE100 現折 NT$ 100，可與閱讀點數同時疊加折抵，全館門市自取免運費。</span>
+                </button>
+                <span class="text-caramel">✦</span>
+                <button type="button" onclick="switchPage('store')" class="hover:text-espresso transition inline-flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-cocoa text-white text-[10px] font-medium">閱讀空間</span>
+                    <span>拾光咖啡書店全館提供不限時木質閱讀席與自家淺焙單品手沖，歡迎線上預約座位。</span>
+                </button>
+                <!-- 無縫循環第二組 -->
+                <span class="text-caramel">✦</span>
+                <button type="button" onclick="switchPage('account')" class="hover:text-espresso transition inline-flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-espresso text-white text-[10px] font-medium">每日任務</span>
+                    <span>前往「我的帳戶」完成每日簽到領 +20 點、書籤抽籤最高抽 +80 點（1 點 = NT$ 1 直接折抵買書）！</span>
+                </button>
+                <span class="text-caramel">✦</span>
+                <button type="button" onclick="switchPage('account')" class="hover:text-espresso transition inline-flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-caramel text-white text-[10px] font-medium">購書優惠</span>
+                    <span>購書袋輸入優惠碼 LATTE100 現折 NT$ 100，可與閱讀點數同時疊加折抵，全館門市自取免運費。</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 閱讀滑動進度條 -->
+        <div class="w-full h-0.5 bg-line/40 overflow-hidden">
+            <div id="top-scroll-progress" class="h-full bg-gradient-to-r from-caramel to-espresso w-0 transition-all duration-100"></div>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         主要內容區：6 大分頁無刷新切換
+    =========================================== -->
+    <main class="flex-grow">
+
+        <!-- ------------------------------------------
+             分頁 1：首頁 (Home)
+        ------------------------------------------- -->
+        <section id="view-home" class="view-section active">
+            <!-- Hero 主視覺區 -->
+            <div class="bg-gradient-to-br from-latte via-paper to-[#E7DACB] border-b border-line">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-card border border-line text-xs font-medium text-espresso shadow-2xs">
+                            <i data-lucide="coffee" class="w-3.5 h-3.5"></i>
+                            <span>獨立選書 × 自家淺焙咖啡 × 慢讀生活空間</span>
+                        </div>
+                        <h1 class="font-serif-tc text-3xl sm:text-4xl lg:text-5xl font-bold text-cocoa leading-tight">
+                            在一杯淺焙拿鐵的餘溫裡，<br>
+                            <span class="text-espresso">翻開安頓靈魂的那一頁。</span>
+                        </h1>
+                        <p class="text-muted text-base sm:text-lg leading-relaxed max-w-2xl">
+                            拾光咖啡書店為城市留一座安靜的紙本島嶼。我們嚴選人文文學、生活美學與設計工藝書籍，伴隨手沖單品與柔和日光，陪你度過每一段慢下來的閱讀時光。
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button type="button" onclick="switchPage('shop')" class="px-6 py-3.5 rounded-xl bg-espresso hover:bg-espressoHover text-white font-medium shadow-xs transition inline-flex items-center gap-2">
+                                <span>立即探索書單</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="switchPage('store')" class="px-6 py-3.5 rounded-xl bg-card hover:bg-latte text-cocoa border border-line font-medium transition inline-flex items-center gap-2">
+                                <i data-lucide="armchair" class="w-4 h-4 text-espresso"></i>
+                                <span>預約閱讀席</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 右側今日選句卡片 -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-card p-6 sm:p-8 rounded-2xl border border-line shadow-sm relative overflow-hidden">
+                            <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-latte/70 pointer-events-none"></div>
+                            <div class="relative z-10 space-y-5">
+                                <div class="flex justify-between items-center border-b border-line pb-3.5">
+                                    <span class="font-serif-tc text-xs font-bold tracking-widest text-espresso">DAILY BOOKMARK · 今日選句</span>
+                                    <span class="text-xs text-muted">冬季館藏特展</span>
+                                </div>
+                                <blockquote class="font-serif-tc text-lg sm:text-xl text-cocoa leading-relaxed">
+                                    「紙張會記住翻閱者的溫度，而咖啡的微苦，恰好讓文字裡的溫柔更加清晰。」
+                                </blockquote>
+                                <div class="flex items-center justify-between pt-2 text-xs text-muted">
+                                    <span>—— 拾光書店選書人手札</span>
+                                    <button type="button" onclick="switchPage('account')" class="text-espresso hover:underline font-medium">每日簽到抽書籤 →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互動功能一：咖啡書籤塔羅抽牌／3D 翻牌占卜 -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 reveal-on-scroll">
+                <div class="bg-card rounded-2xl border border-line p-6 sm:p-8 shadow-xs space-y-6">
+                    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-line pb-5">
+                        <div class="space-y-1.5">
+                            <span class="text-xs font-bold tracking-widest text-caramel uppercase">COFFEE TAROT BOOKMARK</span>
+                            <h2 class="font-serif-tc text-xl sm:text-2xl font-bold text-cocoa">咖啡書籤塔羅 · 心情翻牌占卜</h2>
+                            <p class="text-xs sm:text-sm text-muted">先選擇你此刻的心情狀態，再從下方 4 張燙金咖啡書籤牌中憑直覺點選一張翻開：</p>
+                        </div>
+                        <button type="button" onclick="shuffleTarotDeck()" class="self-start lg:self-end px-4 py-2 rounded-xl bg-latte hover:bg-line/80 text-espresso border border-line text-xs font-medium transition inline-flex items-center gap-1.5">
+                            <span>🎴</span>
+                            <span>重新洗牌重抽</span>
+                        </button>
+                    </div>
+
+                    <!-- 心情標籤列 -->
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="selectTarotMood('chill', this)" class="tarot-mood-btn px-3.5 py-2 rounded-xl bg-espresso text-white border border-espresso text-xs font-medium transition">☕ 想放空發呆</button>
+                        <button type="button" onclick="selectTarotMood('rain', this)" class="tarot-mood-btn px-3.5 py-2 rounded-xl bg-paper hover:bg-latte border border-line text-xs font-medium text-cocoa transition">🌧️ 微雨的午後</button>
+                        <button type="button" onclick="selectTarotMood('courage', this)" class="tarot-mood-btn px-3.5 py-2 rounded-xl bg-paper hover:bg-latte border border-line text-xs font-medium text-cocoa transition">🧭 需要一點勇氣</button>
+                        <button type="button" onclick="selectTarotMood('night', this)" class="tarot-mood-btn px-3.5 py-2 rounded-xl bg-paper hover:bg-latte border border-line text-xs font-medium text-cocoa transition">🌙 深夜失眠時</button>
+                        <button type="button" onclick="selectTarotMood('inspire', this)" class="tarot-mood-btn px-3.5 py-2 rounded-xl bg-paper hover:bg-latte border border-line text-xs font-medium text-cocoa transition">🌿 尋找生活靈感</button>
+                    </div>
+
+                    <!-- 4 張可橫向滑動或點擊的 3D 翻牌占卜牌陣 -->
+                    <div id="tarot-cards-row" class="flex lg:grid lg:grid-cols-4 gap-4 overflow-x-auto no-scrollbar pb-2 snap-x"></div>
+
+                    <!-- 翻牌後揭曉的完整處方箋橫幅 -->
+                    <div id="tarot-revealed-banner" class="hidden bg-paper rounded-2xl border border-caramel/50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+                </div>
+            </div>
+
+            <!-- 五大館內服務快速入口卡片 -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 reveal-on-scroll">
+                <div class="mb-6">
+                    <h2 class="font-serif-tc text-2xl font-bold text-cocoa">館內服務導覽</h2>
+                    <p class="text-xs sm:text-sm text-muted mt-1">從閱讀沙龍、實體座位預約到線上點數購書，完整體驗拾光日常</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <button type="button" onclick="switchPage('activity')" class="group text-left bg-card hover:bg-latte/60 p-5 rounded-2xl border border-line transition shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-latte text-espresso flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                                <i data-lucide="calendar-heart" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-serif-tc font-bold text-base text-cocoa">最新活動</h3>
+                            <p class="text-xs text-muted mt-1.5 leading-relaxed">作家講座、週末讀書會與手沖閱讀夜線上報名。</p>
+                        </div>
+                        <span class="mt-4 text-xs font-medium text-espresso group-hover:translate-x-1 transition-transform inline-block">前往報名 →</span>
+                    </button>
+
+                    <button type="button" onclick="switchPage('store')" class="group text-left bg-card hover:bg-latte/60 p-5 rounded-2xl border border-line transition shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-latte text-espresso flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-serif-tc font-bold text-base text-cocoa">門市資訊</h3>
+                            <p class="text-xs text-muted mt-1.5 leading-relaxed">台北大安店與台南中西老屋店營業資訊與線上選位。</p>
+                        </div>
+                        <span class="mt-4 text-xs font-medium text-espresso group-hover:translate-x-1 transition-transform inline-block">預約席位 →</span>
+                    </button>
+
+                    <button type="button" onclick="switchPage('shop')" class="group text-left bg-card hover:bg-latte/60 p-5 rounded-2xl border border-line transition shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-latte text-espresso flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                                <i data-lucide="book-marked" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-serif-tc font-bold text-base text-cocoa">線上買書</h3>
+                            <p class="text-xs text-muted mt-1.5 leading-relaxed">全館 8 本精選館藏，支援章節試讀、優惠碼與點數折抵。</p>
+                        </div>
+                        <span class="mt-4 text-xs font-medium text-espresso group-hover:translate-x-1 transition-transform inline-block">瀏覽書櫃 →</span>
+                    </button>
+
+                    <button type="button" onclick="switchPage('collect')" class="group text-left bg-card hover:bg-latte/60 p-5 rounded-2xl border border-line transition shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-latte text-espresso flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                                <i data-lucide="heart" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-serif-tc font-bold text-base text-cocoa">我的收藏</h3>
+                            <p class="text-xs text-muted mt-1.5 leading-relaxed">保存標記愛心的心儀書籍，隨時一鍵移入購書袋。</p>
+                        </div>
+                        <span class="mt-4 text-xs font-medium text-espresso group-hover:translate-x-1 transition-transform inline-block">檢視收藏 →</span>
+                    </button>
+
+                    <button type="button" onclick="switchPage('account')" class="group text-left bg-card hover:bg-latte/60 p-5 rounded-2xl border border-line transition shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-latte text-espresso flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-serif-tc font-bold text-base text-cocoa">每日簽到抽籤</h3>
+                            <p class="text-xs text-muted mt-1.5 leading-relaxed">簽到領 +20 點、書籤抽籤最高 +80 點直接折抵買書。</p>
+                        </div>
+                        <span class="mt-4 text-xs font-medium text-espresso group-hover:translate-x-1 transition-transform inline-block">賺取點數 →</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 本週店長手寫推薦書單（可左右滑動＋滑鼠拖曳橫向書架） -->
+            <div class="bg-latte/55 border-t border-line py-14 reveal-on-scroll">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold tracking-widest text-caramel uppercase">CURATOR'S SLIDING SHELF</span>
+                            <h2 class="font-serif-tc text-2xl sm:text-3xl font-bold text-cocoa mt-1">本週店長手寫推薦書單</h2>
+                            <p class="text-xs text-muted mt-1">自動輪播中（滑鼠移入暫停・亦可左右滑動、拖曳書架或點擊箭頭瀏覽）</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="slideShelfBy('home-featured-shelf', -320)" aria-label="向左滑動" class="w-9 h-9 rounded-full bg-card hover:bg-espresso hover:text-white border border-line text-cocoa flex items-center justify-center transition shadow-2xs">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="slideShelfBy('home-featured-shelf', 320)" aria-label="向右滑動" class="w-9 h-9 rounded-full bg-card hover:bg-espresso hover:text-white border border-line text-cocoa flex items-center justify-center transition shadow-2xs">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="switchPage('shop')" class="ml-2 text-xs sm:text-sm font-medium text-espresso hover:text-espressoHover inline-flex items-center gap-1">
+                                <span>全部書櫃</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 橫向可拖曳滑動書架 -->
+                    <div id="home-featured-shelf" class="draggable-shelf flex gap-5 overflow-x-auto no-scrollbar pb-3 cursor-grab active:cursor-grabbing select-none snap-x"></div>
+
+                    <!-- 滑動進度指示條 -->
+                    <div class="w-full h-1.5 rounded-full bg-line/70 overflow-hidden max-w-xs mx-auto">
+                        <div id="home-shelf-indicator" class="h-full bg-espresso rounded-full transition-all duration-150" style="width: 35%;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ------------------------------------------
+             分頁 2：最新活動 (Activity)
+        ------------------------------------------- -->
+        <section id="view-activity" class="view-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-line pb-8 mb-8">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-caramel uppercase">EVENTS & SALON</span>
+                        <h1 class="font-serif-tc text-3xl font-bold text-cocoa mt-1">最新活動與閱讀沙龍</h1>
+                        <p class="text-muted text-sm mt-2">在手沖咖啡香氣中與作者面對面，歡迎線上報名保留座位。</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="filterActivityCategory('all', this)" class="act-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-espresso text-white transition">全部</button>
+                        <button type="button" onclick="filterActivityCategory('作家講座', this)" class="act-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-card border border-line text-cocoa hover:bg-latte transition">作家講座</button>
+                        <button type="button" onclick="filterActivityCategory('週末讀書會', this)" class="act-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-card border border-line text-cocoa hover:bg-latte transition">週末讀書會</button>
+                        <button type="button" onclick="filterActivityCategory('手沖夜讀', this)" class="act-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-card border border-line text-cocoa hover:bg-latte transition">手沖夜讀</button>
+                    </div>
+                </div>
+
+                <div id="activity-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ------------------------------------------
+             分頁 3：門市資訊 (Store)
+        ------------------------------------------- -->
+        <section id="view-store" class="view-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="border-b border-line pb-8 mb-10">
+                    <span class="text-xs font-bold tracking-widest text-caramel uppercase">OUR STORES</span>
+                    <h1 class="font-serif-tc text-3xl font-bold text-cocoa mt-1">實體門市與閱讀空間</h1>
+                    <p class="text-muted text-sm mt-2">兩間門市皆設有獨立手沖吧台與不限時木質閱讀席，歡迎線上挑選喜歡的位置預約。</p>
+                </div>
+
+                <!-- 兩間門市卡片 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                    <!-- 門市 1：台北大安 -->
+                    <div class="bg-card rounded-2xl border border-line overflow-hidden shadow-xs flex flex-col">
+                        <div class="h-44 bg-gradient-to-r from-[#6F4E37] to-[#A47E5C] p-6 text-white flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="px-3 py-1 rounded-full bg-white/20 text-xs">旗艦概念店 · 42 席閱讀座</span>
+                                <span class="font-mono text-xs opacity-80">TAIPEI · 01</span>
+                            </div>
+                            <div>
+                                <h2 class="font-serif-tc text-2xl font-bold">台北大安 · 靜巷本舖</h2>
+                                <p class="text-xs opacity-90 mt-1">人文文學選書 × 單品手沖咖啡吧台</p>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-4 flex-grow text-sm">
+                            <p><strong class="text-espresso">📍 地址：</strong>台北市大安區青田街 12 巷 8 號 1 樓</p>
+                            <p><strong class="text-espresso">🕒 營業：</strong>週一至週日 10:30 – 21:30（週五、六延長至 22:30）</p>
+                            <p><strong class="text-espresso">📞 電話：</strong>(02) 2391-8842</p>
+                            <div class="pt-3 border-t border-line flex flex-wrap gap-2 text-xs">
+                                <span class="px-2.5 py-1 rounded-lg bg-latte text-cocoa">🔌 全席附插座</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-latte text-cocoa">📖 不限時靜讀空間</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-latte text-cocoa">☕ 飲品續杯半價</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 門市 2：台南中西 -->
+                    <div class="bg-card rounded-2xl border border-line overflow-hidden shadow-xs flex flex-col">
+                        <div class="h-44 bg-gradient-to-r from-[#583D2A] to-[#8C6849] p-6 text-white flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="px-3 py-1 rounded-full bg-white/20 text-xs">老宅天井店 · 紅磚庭院閱讀區</span>
+                                <span class="font-mono text-xs opacity-80">TAINAN · 02</span>
+                            </div>
+                            <div>
+                                <h2 class="font-serif-tc text-2xl font-bold">台南中西 · 紅磚老屋店</h2>
+                                <p class="text-xs opacity-90 mt-1">生活美學與工藝選書 × 淺焙冷萃特調</p>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-4 flex-grow text-sm">
+                            <p><strong class="text-espresso">📍 地址：</strong>台南市中西區信義街 46 巷 15 號</p>
+                            <p><strong class="text-espresso">🕒 營業：</strong>週三至週一 11:00 – 20:30（每週二公休）</p>
+                            <p><strong class="text-espresso">📞 電話：</strong>(06) 221-5093</p>
+                            <div class="pt-3 border-t border-line flex flex-wrap gap-2 text-xs">
+                                <span class="px-2.5 py-1 rounded-lg bg-latte text-cocoa">🌿 紅磚陽光庭院</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-latte text-cocoa">✍️ 手寫書籤交換牆</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-latte text-cocoa">📚 獨立小誌展區</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 互動功能二：互動座位圖選位＋線上預約 -->
+                <div class="bg-card rounded-2xl border border-line p-6 sm:p-8 shadow-xs">
+                    <div class="max-w-3xl space-y-6">
+                        <div>
+                            <h3 class="font-serif-tc text-xl font-bold text-cocoa">互動座位圖選位與線上預約</h3>
+                            <p class="text-xs sm:text-sm text-muted mt-1">先點選您喜愛的閱讀角落，系統將自動帶入下方預約表單：</p>
+                        </div>
+
+                        <!-- 3 個可點擊座位卡片 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button type="button" onclick="chooseSeatZone('靠窗手沖吧台席（有插座）', this)" class="seat-zone-card p-4 rounded-2xl bg-espresso text-white border border-espresso text-left transition shadow-2xs">
+                                <span class="text-xs font-bold block">☕ 靠窗手沖吧台席（有插座）</span>
+                                <span class="text-[11px] opacity-90 block mt-1">單人靜讀・近距離欣賞手沖香氣</span>
+                            </button>
+                            <button type="button" onclick="chooseSeatZone('老木書牆長桌（靜音閱讀區）', this)" class="seat-zone-card p-4 rounded-2xl bg-paper hover:bg-latte text-cocoa border border-line text-left transition">
+                                <span class="text-xs font-bold block">📚 老木書牆長桌（靜音閱讀區）</span>
+                                <span class="text-[11px] text-muted block mt-1">寬敞原木桌面・適合深度閱讀與筆記</span>
+                            </button>
+                            <button type="button" onclick="chooseSeatZone('庭院紅磚陽光座（雙人沙發）', this)" class="seat-zone-card p-4 rounded-2xl bg-paper hover:bg-latte text-cocoa border border-line text-left transition">
+                                <span class="text-xs font-bold block">🌿 庭院紅磚陽光座（雙人沙發）</span>
+                                <span class="text-[11px] text-muted block mt-1">柔和自然採光・慵懶沙發陪伴午後</span>
+                            </button>
+                        </div>
+
+                        <form onsubmit="submitSeatReservation(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div>
+                                <label class="block text-xs font-medium text-cocoa mb-1">預約門市</label>
+                                <select id="seat-form-store" class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-line text-sm focus:outline-none focus:border-espresso">
+                                    <option value="台北大安 · 靜巷本舖">台北大安 · 靜巷本舖</option>
+                                    <option value="台南中西 · 紅磚老屋店">台南中西 · 紅磚老屋店</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-cocoa mb-1">已選座位區域</label>
+                                <input type="text" id="seat-form-zone" value="靠窗手沖吧台席（有插座）" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-latte/60 border border-line text-sm font-medium text-espresso focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-cocoa mb-1">預約日期</label>
+                                <input type="date" id="seat-form-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-line text-sm focus:outline-none focus:border-espresso">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-cocoa mb-1">聯絡人姓名</label>
+                                <input type="text" id="seat-form-name" value="林書語" required class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-line text-sm focus:outline-none focus:border-espresso">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-cocoa mb-1">聯絡電話</label>
+                                <input type="tel" id="seat-form-phone" placeholder="0912-345-678" required class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-line text-sm focus:outline-none focus:border-espresso">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <button type="submit" class="px-6 py-3 rounded-xl bg-espresso hover:bg-espressoHover text-white text-sm font-medium transition shadow-xs">
+                                    確認預約閱讀席
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ------------------------------------------
+             分頁 4：線上買書 (Shop)
+        ------------------------------------------- -->
+        <section id="view-shop" class="view-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-line pb-8 mb-8">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-caramel uppercase">ONLINE BOOKSTORE</span>
+                        <h1 class="font-serif-tc text-3xl font-bold text-cocoa mt-1">線上買書與館藏書櫃</h1>
+                        <p class="text-muted text-sm mt-2">點擊任一本書封可開啟章節試讀與讀者劃線筆記；結帳支援優惠碼與閱讀點數折抵。</p>
+                    </div>
+
+                    <!-- 優惠碼與點數提示膠囊 -->
+                    <div class="bg-latte/80 border border-line rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                        <div class="text-xs space-y-0.5">
+                            <span class="font-bold text-espresso block">🎟️ 優惠碼 <code class="bg-card px-1.5 py-0.5 rounded border border-line font-mono">LATTE100</code> 現折 NT$ 100</span>
+                            <span class="text-muted block">目前持有閱讀點數：<strong id="shop-points-hint" class="text-espresso">480</strong> 點（1 點 = NT$ 1）</span>
+                        </div>
+                        <button type="button" onclick="applyCouponShortcut('LATTE100')" class="px-4 py-2 rounded-xl bg-espresso hover:bg-espressoHover text-white text-xs font-medium transition">
+                            領用並開啟購書袋
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 精選可滑動橫向新書書架（自動輪播） -->
+                <div class="bg-latte/45 border border-line rounded-2xl p-5 mb-8 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold tracking-wider text-espresso">✨ 精選新書橫向書架</span>
+                            <span id="shop-autoplay-badge" class="px-2 py-0.5 rounded-full bg-card border border-line text-[10px] text-espresso font-medium">● 自動輪播中</span>
+                            <span class="text-[11px] text-muted hidden sm:inline">（滑鼠移入暫停・亦可左右滑動或拖曳）</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btn-toggle-shelf-autoplay" onclick="toggleShelfAutoplay()" title="暫停/繼續自動輪播" class="px-2.5 h-8 rounded-full bg-card hover:bg-espresso hover:text-white border border-line text-[11px] text-cocoa flex items-center justify-center transition">
+                                暫停
+                            </button>
+                            <button type="button" onclick="slideShelfBy('shop-highlight-shelf', -235)" aria-label="向左滑動" class="w-8 h-8 rounded-full bg-card hover:bg-espresso hover:text-white border border-line text-cocoa flex items-center justify-center transition">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="slideShelfBy('shop-highlight-shelf', 235)" aria-label="向右滑動" class="w-8 h-8 rounded-full bg-card hover:bg-espresso hover:text-white border border-line text-cocoa flex items-center justify-center transition">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="shop-highlight-shelf" class="draggable-shelf flex gap-4 overflow-x-auto no-scrollbar pb-1 cursor-grab active:cursor-grabbing select-none snap-x"></div>
+                </div>
+
+                <!-- 關鍵字搜尋 ＋ 分類篩選列 -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="filterShopBooks('all', this)" class="shop-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-espresso text-white transition">全部書籍</button>
+                        <button type="button" onclick="filterShopBooks('文學小說', this)" class="shop-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-card border border-line text-cocoa hover:bg-latte transition">文學小說</button>
+                        <button type="button" onclick="filterShopBooks('散文隨筆', this)" class="shop-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-card border border-line text-cocoa hover:bg-latte transition">散文隨筆</button>
+                        <button type="button" onclick="filterShopBooks('生活美學', this)" class="shop-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-card border border-line text-cocoa hover:bg-latte transition">生活美學</button>
+                        <button type="button" onclick="filterShopBooks('繪本經典', this)" class="shop-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-card border border-line text-cocoa hover:bg-latte transition">繪本經典</button>
+                        <button type="button" onclick="filterShopBooks('設計建築', this)" class="shop-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-card border border-line text-cocoa hover:bg-latte transition">設計建築</button>
+                    </div>
+
+                    <div class="relative w-full md:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="shop-search-input" oninput="handleShopSearch(this.value)" placeholder="搜尋書名、作者或關鍵字..." class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-card border border-line text-xs sm:text-sm focus:outline-none focus:border-espresso">
+                    </div>
+                </div>
+
+                <!-- 8 本書籍商品網格 -->
+                <div id="shop-books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ------------------------------------------
+             分頁 5：收藏 (Collect)
+        ------------------------------------------- -->
+        <section id="view-collect" class="view-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-line pb-8 mb-8">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-caramel uppercase">SAVED BOOKS</span>
+                        <h1 class="font-serif-tc text-3xl font-bold text-cocoa mt-1">我的閱讀收藏清單</h1>
+                        <p class="text-muted text-sm mt-2">與全站書籍卡片的愛心即時連動，隨時可將心儀書籍移入購書袋。</p>
+                    </div>
+                    <button type="button" onclick="switchPage('shop')" class="px-4 py-2.5 rounded-xl bg-card border border-line hover:bg-latte text-sm font-medium text-cocoa transition">
+                        + 繼續探索館藏
+                    </button>
+                </div>
+
+                <div id="collect-books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ------------------------------------------
+             分頁 6：我的帳戶 (Account - 精簡清爽三層結構)
+        ------------------------------------------- -->
+        <section id="view-account" class="view-section">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+                <!-- 第一層：精簡會員名片列 -->
+                <div class="bg-card rounded-2xl border border-line p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div class="flex items-center gap-4">
+                        <div id="acc-avatar" class="w-14 h-14 rounded-full bg-espresso text-white font-serif-tc text-xl font-bold flex items-center justify-center shrink-0">
+                            林
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h1 id="acc-name-display" class="font-serif-tc text-xl font-bold text-cocoa">林書語</h1>
+                                <span class="px-2.5 py-0.5 rounded-full bg-latte text-espresso text-xs font-medium">拾光旅人</span>
+                            </div>
+                            <p id="acc-email-display" class="text-xs text-muted mt-1">shuyu.lin@lightlatte.tw</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-6 sm:border-l sm:border-line sm:pl-6">
+                        <div>
+                            <span class="text-xs text-muted block">可用閱讀點數 (1 點 = NT$ 1)</span>
+                            <div class="flex items-baseline gap-1 mt-0.5">
+                                <span id="acc-points-value" class="text-2xl font-bold text-espresso">480</span>
+                                <span class="text-xs text-muted">點</span>
+                            </div>
+                        </div>
+                        <div class="h-8 w-px bg-line"></div>
+                        <div>
+                            <span class="text-xs text-muted block">已收藏書籍</span>
+                            <div class="flex items-baseline gap-1 mt-0.5">
+                                <span id="acc-collect-value" class="text-2xl font-bold text-cocoa">2</span>
+                                <span class="text-xs text-muted">本</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二層：今日閱讀任務雙欄卡片 -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-serif-tc text-lg font-bold text-cocoa">今日閱讀任務</h2>
+                        <button type="button" onclick="resetDailyTasks()" class="text-xs text-muted hover:text-espresso underline transition">
+                            重置今日任務
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- 左卡：每日簽到 -->
+                        <div class="bg-card rounded-2xl border border-line p-6 flex flex-col justify-between gap-5 shadow-2xs">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-espresso">📅 每日簽到</span>
+                                    <span id="acc-streak-label" class="text-xs text-muted">已連續 4 天</span>
+                                </div>
+                                <h3 class="font-serif-tc text-base font-bold text-cocoa">領取今日 +20 閱讀點數</h3>
+                                <p class="text-xs text-muted leading-relaxed">累積的閱讀點數可於「購書袋」結帳時直接折抵現金。</p>
+                            </div>
+                            <button type="button" id="btn-checkin" onclick="performDailyCheckin()" class="w-full py-2.5 rounded-xl bg-espresso hover:bg-espressoHover text-white text-sm font-medium transition">
+                                立即簽到領 +20 點
+                            </button>
+                        </div>
+
+                        <!-- 右卡：每日書籤抽籤 -->
+                        <div class="bg-card rounded-2xl border border-line p-6 flex flex-col justify-between gap-5 shadow-2xs">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-caramel">🎋 每日書籤抽籤</span>
+                                    <span id="lottery-tube" class="text-lg inline-block">🏮</span>
+                                </div>
+                                <h3 class="font-serif-tc text-base font-bold text-cocoa">抽取今日籤詩（+15 ~ +80 點）</h3>
+                                <p id="lottery-output" class="text-xs text-muted leading-relaxed">搖動籤筒，抽出今日專屬書籤詩句與隨機閱讀點數！</p>
+                            </div>
+                            <button type="button" id="btn-lottery" onclick="performDailyLottery()" class="w-full py-2.5 rounded-xl bg-caramel hover:bg-espresso text-white text-sm font-medium transition">
+                                抽取今日書籤
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第三層：三頁籤切換卡片（購書訂單 / 活動報名 / 個人資料） -->
+                <div class="bg-card rounded-2xl border border-line overflow-hidden shadow-2xs">
+                    <div class="flex border-b border-line bg-paper/70">
+                        <button type="button" onclick="switchAccountTab('orders', this)" class="acc-tab px-6 py-3.5 text-sm font-bold text-espresso border-b-2 border-espresso transition">購書訂單</button>
+                        <button type="button" onclick="switchAccountTab('events', this)" class="acc-tab px-6 py-3.5 text-sm font-medium text-muted border-b-2 border-transparent hover:text-cocoa transition">活動報名</button>
+                        <button type="button" onclick="switchAccountTab('profile', this)" class="acc-tab px-6 py-3.5 text-sm font-medium text-muted border-b-2 border-transparent hover:text-cocoa transition">個人資料</button>
+                    </div>
+
+                    <!-- 頁籤 1：購書訂單 -->
+                    <div id="acc-tab-orders" class="acc-panel p-6 space-y-3">
+                        <div class="p-4 rounded-xl bg-paper border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-xs font-bold text-espresso">#ORD-20261128</span>
+                                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px]">已完成取書</span>
+                                </div>
+                                <p class="text-sm font-medium text-cocoa mt-1">《夜航西飛》x1、《小王子》x1</p>
+                                <span class="text-xs text-muted">訂購日期：2026-11-28 ｜ 台北大安 · 靜巷本舖自取</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-sm font-bold text-cocoa block">NT$ 570</span>
+                                <span class="text-[11px] text-muted">已使用 LATTE100 折抵</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 頁籤 2：活動報名 -->
+                    <div id="acc-tab-events" class="acc-panel hidden p-6 space-y-3"></div>
+
+                    <!-- 頁籤 3：個人資料 -->
+                    <div id="acc-tab-profile" class="acc-panel hidden p-6">
+                        <form onsubmit="saveMemberProfile(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
+                            <div>
+                                <label class="block text-xs font-medium text-cocoa mb-1">會員姓名</label>
+                                <input type="text" id="input-profile-name" value="林書語" required class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-line text-sm focus:outline-none focus:border-espresso">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-cocoa mb-1">聯絡電話</label>
+                                <input type="tel" id="input-profile-phone" value="0928-612-304" required class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-line text-sm focus:outline-none focus:border-espresso">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-cocoa mb-1">電子信箱</label>
+                                <input type="email" id="input-profile-email" value="shuyu.lin@lightlatte.tw" required class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-line text-sm focus:outline-none focus:border-espresso">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-espresso hover:bg-espressoHover text-white text-sm font-medium transition">
+                                    儲存個人資料
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================
+         全站頁尾 ＋ 復古翻牌訪客計數器
+    =========================================== -->
+    <footer class="bg-latte/80 border-t border-line mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-line pb-8">
+                <div class="space-y-1.5">
+                    <span class="font-serif-tc text-lg font-bold text-cocoa block">拾光咖啡書店 Light & Latte Books</span>
+                    <p class="text-xs text-muted">在一杯淺焙拿鐵的時間裡，遇見改變心境的那本書。</p>
+                </div>
+                <div class="flex flex-wrap gap-4 text-xs font-medium text-cocoa">
+                    <button type="button" onclick="switchPage('home')" class="hover:text-espresso transition">首頁</button>
+                    <button type="button" onclick="switchPage('activity')" class="hover:text-espresso transition">最新活動</button>
+                    <button type="button" onclick="switchPage('store')" class="hover:text-espresso transition">門市資訊</button>
+                    <button type="button" onclick="switchPage('shop')" class="hover:text-espresso transition">線上買書</button>
+                    <button type="button" onclick="switchPage('collect')" class="hover:text-espresso transition">收藏</button>
+                    <button type="button" onclick="switchPage('account')" class="hover:text-espresso transition">我的帳戶</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-muted">
+                <span>© 2026 拾光咖啡書店 Light & Latte Books. All Rights Reserved.</span>
+
+                <!-- 復古翻牌訪客計數器 -->
+                <div class="flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-xl bg-card border border-line shadow-2xs">
+                    <div class="flex items-center gap-2">
+                        <span class="text-espresso">☕</span>
+                        <span class="text-cocoa font-medium">累計入店旅人：</span>
+                        <div id="visitor-flip-digits" class="inline-flex items-center gap-0.5 font-mono font-bold text-cocoa"></div>
+                        <span>位</span>
+                    </div>
+                    <span class="text-line">|</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                        <span class="text-cocoa">目前店內共讀：<strong id="live-readers-num" class="text-espresso">18</strong> 人</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         彈窗 1：書籍詳情與章節試讀＋讀者劃線筆記
+    =========================================== -->
+    <div id="modal-book-reader" class="fixed inset-0 bg-cocoa/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-card rounded-2xl border border-line max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+            <div class="px-6 py-4 border-b border-line bg-paper flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span id="reader-cat" class="px-2.5 py-0.5 rounded-full bg-latte text-espresso text-xs font-medium">文學小說</span>
+                    <h3 id="reader-title" class="font-serif-tc text-lg font-bold text-cocoa">書名</h3>
+                </div>
+                <button type="button" onclick="closeReaderModal()" class="p-1.5 rounded-lg hover:bg-latte text-cocoa">✕</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6">
+                <!-- 上半部：日系水彩書封與簡介 -->
+                <div class="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+                    <div id="reader-cover-container" class="shrink-0"></div>
+                    <div class="space-y-3 flex-grow text-center sm:text-left">
+                        <div>
+                            <p id="reader-author" class="text-sm text-muted">作者</p>
+                            <p id="reader-quote" class="font-serif-tc text-base text-espresso italic mt-1">「金句」</p>
+                        </div>
+                        <p id="reader-desc" class="text-sm text-cocoa/90 leading-relaxed"></p>
+                        <div class="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                            <span id="reader-price" class="text-lg font-bold text-cocoa mr-2">NT$ 320</span>
+                            <button type="button" id="reader-btn-cart" class="px-4 py-2 rounded-xl bg-espresso hover:bg-espressoHover text-white text-xs font-medium transition">
+                                + 加入購書袋
+                            </button>
+                            <button type="button" id="reader-btn-collect" class="px-4 py-2 rounded-xl bg-paper hover:bg-latte border border-line text-xs font-medium text-cocoa transition">
+                                ♡ 加入收藏
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中段：章節摘錄與字級/底色護眼切換 -->
+                <div class="space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-serif-tc text-sm font-bold text-cocoa">📖 精彩章節試讀</span>
+                        <div class="flex items-center gap-1.5 text-xs">
+                            <span class="text-muted">字級：</span>
+                            <button type="button" onclick="changeReaderFont('text-xs')" class="px-2 py-1 rounded bg-paper border border-line hover:bg-latte">小</button>
+                            <button type="button" onclick="changeReaderFont('text-sm')" class="px-2 py-1 rounded bg-paper border border-line hover:bg-latte">中</button>
+                            <button type="button" onclick="changeReaderFont('text-base')" class="px-2 py-1 rounded bg-paper border border-line hover:bg-latte">大</button>
+                            <span class="text-line mx-1">|</span>
+                            <button type="button" onclick="changeReaderBg('paper')" class="px-2 py-1 rounded bg-[#F7F3EE] border border-line text-cocoa">棉紙白</button>
+                            <button type="button" onclick="changeReaderBg('warm')" class="px-2 py-1 rounded bg-[#EAE0D1] border border-line text-cocoa">暖茶護眼</button>
+                        </div>
+                    </div>
+                    <div id="reader-excerpt" class="p-5 rounded-2xl bg-[#F7F3EE] border border-line font-serif-tc text-sm text-cocoa leading-loose transition-colors"></div>
+                </div>
+
+                <!-- 下段：讀者劃線共鳴筆記 -->
+                <div class="space-y-3 border-t border-line pt-5">
+                    <h4 class="font-serif-tc text-sm font-bold text-cocoa">✒️ 讀者劃線共鳴筆記</h4>
+                    <div id="reader-notes-container" class="space-y-2"></div>
+                    <form onsubmit="addReaderNote(event)" class="flex gap-2 pt-1">
+                        <input type="text" id="reader-note-input" placeholder="寫下你讀完這段文字的感受，留給下一位讀者..." required class="flex-grow px-3.5 py-2 rounded-xl bg-paper border border-line text-xs focus:outline-none focus:border-espresso">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-caramel hover:bg-espresso text-white text-xs font-medium transition whitespace-nowrap">留下筆記</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         彈窗 2：活動線上報名視窗
+    =========================================== -->
+    <div id="modal-event-signup" class="fixed inset-0 bg-cocoa/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-card rounded-2xl border border-line max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="text-xs font-bold text-caramel">活動線上報名</span>
+                    <h3 id="event-modal-title" class="font-serif-tc text-xl font-bold text-cocoa mt-1">活動名稱</h3>
+                </div>
+                <button type="button" onclick="closeEventModal()" class="text-muted hover:text-cocoa">✕</button>
+            </div>
+            <p id="event-modal-info" class="text-xs text-muted bg-paper p-3 rounded-xl border border-line"></p>
+            <form onsubmit="submitEventRegistration(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-cocoa mb-1">參加者姓名</label>
+                    <input type="text" id="event-reg-name" value="林書語" required class="w-full px-3.5 py-2 rounded-xl bg-paper border border-line text-sm focus:outline-none focus:border-espresso">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-cocoa mb-1">聯絡電話</label>
+                    <input type="tel" id="event-reg-phone" value="0928-612-304" required class="w-full px-3.5 py-2 rounded-xl bg-paper border border-line text-sm focus:outline-none focus:border-espresso">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeEventModal()" class="px-4 py-2 rounded-xl border border-line text-sm text-muted hover:bg-latte">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-espresso hover:bg-espressoHover text-white text-sm font-medium">確認報名</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         右側滑出式購書袋抽屜 (Cart Drawer)
+    =========================================== -->
+    <div id="cart-backdrop" onclick="closeCartDrawer()" class="fixed inset-0 bg-cocoa/40 backdrop-blur-xs z-50 hidden"></div>
+    <aside id="cart-panel" class="fixed top-0 right-0 h-full w-full max-w-md bg-card shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-line">
+        <div class="p-5 border-b border-line bg-paper flex justify-between items-center">
+            <div>
+                <h3 class="font-serif-tc text-lg font-bold text-cocoa">我的購書袋</h3>
+                <span class="text-xs text-muted">支援優惠碼 LATTE100 與閱讀點數折抵</span>
+            </div>
+            <button type="button" onclick="closeCartDrawer()" class="p-2 rounded-lg hover:bg-latte text-cocoa">✕</button>
+        </div>
+
+        <div id="cart-items-list" class="flex-grow overflow-y-auto p-5 space-y-3"></div>
+
+        <div class="p-5 border-t border-line bg-paper space-y-4">
+            <!-- 閱讀點數折抵開關 -->
+            <div class="p-3 rounded-xl bg-card border border-line space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <label for="chk-use-points" class="flex items-center gap-2 cursor-pointer text-xs font-medium text-cocoa">
+                        <input type="checkbox" id="chk-use-points" onchange="renderCartDrawer()" class="rounded border-line text-espresso focus:ring-espresso">
+                        <span>使用閱讀點數折抵（1 點 = NT$ 1）</span>
+                    </label>
+                    <span class="text-xs font-bold text-espresso">持有 <span id="cart-points-balance">480</span> 點</span>
+                </div>
+                <p class="text-[11px] text-muted">可至「我的帳戶」每日簽到與書籤抽籤免費獲得點數。</p>
+            </div>
+
+            <!-- 優惠碼輸入 -->
+            <div>
+                <label class="block text-xs font-medium text-cocoa mb-1">輸入優惠碼（試試輸入 <code class="text-espresso font-bold">LATTE100</code>）</label>
+                <div class="flex gap-2">
+                    <input type="text" id="cart-coupon-input" placeholder="輸入優惠代碼..." class="flex-grow px-3 py-2 rounded-xl bg-card border border-line text-sm focus:outline-none focus:border-espresso">
+                    <button type="button" onclick="applyCartCoupon()" class="px-4 py-2 rounded-xl bg-caramel hover:bg-espresso text-white text-xs font-medium transition">套用</button>
+                </div>
+                <p id="cart-coupon-msg" class="text-xs mt-1 hidden"></p>
+            </div>
+
+            <!-- 金額試算 -->
+            <div class="space-y-1.5 text-sm border-t border-line pt-3">
+                <div class="flex justify-between text-muted">
+                    <span>書籍小計</span>
+                    <span id="cart-sum-subtotal">NT$ 0</span>
+                </div>
+                <div class="flex justify-between text-espresso">
+                    <span>優惠碼折抵</span>
+                    <span id="cart-sum-coupon">- NT$ 0</span>
+                </div>
+                <div class="flex justify-between text-espresso">
+                    <span>閱讀點數折抵</span>
+                    <span id="cart-sum-points">- NT$ 0</span>
+                </div>
+                <div class="flex justify-between font-bold text-base text-cocoa pt-1">
+                    <span>應付總金額</span>
+                    <span id="cart-sum-total">NT$ 0</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="confirmCartCheckout()" class="w-full py-3.5 rounded-xl bg-espresso hover:bg-espressoHover text-white font-medium text-sm shadow-xs transition">
+                確認結帳
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==========================================
+         左下角「咖啡館白噪音氛圍播放器」
+    =========================================== -->
+    <div class="fixed bottom-5 left-5 z-40">
+        <div id="ambient-panel" class="hidden mb-2 w-64 bg-card/95 backdrop-blur-md rounded-2xl border border-line p-4 shadow-xl space-y-3">
+            <div class="flex items-center justify-between border-b border-line pb-2">
+                <span class="font-serif-tc text-xs font-bold text-cocoa">🎧 咖啡館白噪音伴讀</span>
+                <button type="button" onclick="toggleAmbientPanel()" class="text-xs text-muted hover:text-cocoa">收起</button>
+            </div>
+            <div class="space-y-1.5">
+                <button type="button" onclick="toggleAmbientTrack('rain')" id="track-btn-rain" class="ambient-track-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-paper hover:bg-latte border border-line text-xs text-cocoa transition">
+                    <span>🌧️ 窗外雨聲</span>
+                    <span class="track-status text-[10px] text-muted">點擊播放</span>
+                </button>
+                <button type="button" onclick="toggleAmbientTrack('cafe')" id="track-btn-cafe" class="ambient-track-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-paper hover:bg-latte border border-line text-xs text-cocoa transition">
+                    <span>☕ 咖啡館低語</span>
+                    <span class="track-status text-[10px] text-muted">點擊播放</span>
+                </button>
+                <button type="button" onclick="toggleAmbientTrack('fire')" id="track-btn-fire" class="ambient-track-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-paper hover:bg-latte border border-line text-xs text-cocoa transition">
+                    <span>🔥 壁爐暖火</span>
+                    <span class="track-status text-[10px] text-muted">點擊播放</span>
+                </button>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+                <span class="text-[11px] text-muted">音量</span>
+                <input type="range" id="ambient-vol-slider" min="0" max="1" step="0.05" value="0.35" oninput="setAmbientVolume(this.value)" class="w-full accent-[#6F4E37]">
+            </div>
+        </div>
+
+        <button type="button" onclick="toggleAmbientPanel()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-card/95 backdrop-blur-md border border-line shadow-md hover:bg-latte text-xs font-medium text-cocoa transition">
+            <span>🎧</span>
+            <span id="ambient-pill-text">咖啡館白噪音</span>
+        </button>
+    </div>
+
+    <!-- ==========================================
+         全站浮動提示訊息 (Toast)
+    =========================================== -->
+    <div id="global-toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-cocoa text-paper px-5 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm border border-caramel/40">
+            <span class="text-caramel">●</span>
+            <span id="global-toast-text">操作成功</span>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         核心 JavaScript
+    =========================================== -->
+    <script>
+        // 1. 全站 8 本館藏資料
+        const CATALOG_BOOKS = [
+            {
+                id: 1,
+                title: "在咖啡冷掉之前",
+                author: "川口俊和",
+                subLabel: "コーヒーが冷めないうちに",
+                category: "文學小說",
+                price: 320,
+                featured: true,
+                artType: "coffee",
+                quote: "回到那一天，無論如何都想見你一面。",
+                synopsis: "在某條不知名的小徑上，有間能讓人回到過去的神秘咖啡店。然而回到過去有著嚴格的規則：無論如何努力，現實也不會改變，而且必須在咖啡冷掉之前喝完。",
+                excerpt: "「在咖啡冷掉之前，一定要全部喝完喔。」店員數美將銀色咖啡壺傾倒，深褐色的液體緩緩注入白瓷杯中，熱氣在微暗的燈光下嫋嫋升起。時田數看著坐在面前的女人，輕聲提醒著這個店裡最重要的規矩——過去雖然無法改寫，但人的心意卻能在這一杯咖啡的時間裡獲得救贖。"
+            },
+            {
+                id: 2,
+                title: "夜航西飛",
+                author: "柏瑞爾·馬克漢",
+                subLabel: "WEST WITH THE NIGHT",
+                category: "散文隨筆",
+                price: 380,
+                featured: true,
+                artType: "wing",
+                quote: "在無垠的雲海與星光之間獨自飛行。",
+                synopsis: "史上第一位獨自駕機由東向西飛越大西洋的女飛行員回憶錄。她以詩意而冷靜的筆觸，寫下非洲草原的野性、孤獨與人類追尋自由的勇氣。",
+                excerpt: "在黑夜中飛行，你會感覺自己彷彿是宇宙裡唯一清醒的靈魂。機翼切開冰冷的氣流，下方是沉睡的大地與微弱的星光倒影。沒有路標，沒有喧囂，只有儀表板的微光與引擎穩定的節拍，提醒著你正朝著黎明的方向前進。"
+            },
+            {
+                id: 3,
+                title: "小徑分岔的花園",
+                author: "波赫士",
+                subLabel: "EL JARDÍN DE SENDEROS",
+                category: "文學小說",
+                price: 350,
+                featured: true,
+                artType: "garden",
+                quote: "時間永遠分岔，通向無數個將來。",
+                synopsis: "拉丁美洲文學大師波赫士最具代表性的迷宮敘事短篇集，探索時間、記憶、夢境與無窮可能性的哲學思辨。",
+                excerpt: "我走到小徑的分岔口，月光把兩條泥土路照得如同銀色絲帶。在所有的小說裡，每當面臨多種選擇時，人們總是選擇一種而排除其他；但在這座時間的花園裡，主角卻同時選擇了所有的未來，創造出無數交錯平行的宇宙。"
+            },
+            {
+                id: 4,
+                title: "小王子",
+                author: "聖修伯里",
+                subLabel: "LE PETIT PRINCE",
+                category: "繪本經典",
+                price: 290,
+                featured: true,
+                artType: "prince",
+                quote: "真正重要的東西，用眼睛是看不見的。",
+                synopsis: "獻給曾經是小孩的大人。來自 B612 小星球的小王子，在星際旅行中遇見了狐狸與玫瑰，學會了馴養與愛的真諦。",
+                excerpt: "「如果你馴養了我，我們就會彼此需要。對我來說，你就是世界上獨一無二的；對你來說，我也是世界上獨一無二的。」狐狸安靜地望著小王子，在金黃色的麥田風聲裡，說出了這個既溫柔又令人心碎的秘密。"
+            },
+            {
+                id: 5,
+                title: "慢煮生活的三十六種氣味",
+                author: "林知夏",
+                subLabel: "季節の珈琲と暮らし",
+                category: "生活美學",
+                price: 340,
+                featured: false,
+                artType: "kettle",
+                quote: "在手沖壺的水流節奏裡，把日常過成詩。",
+                synopsis: "收錄三十六篇關於晨間手沖、節氣餐桌與廚房微光的散文，帶你在繁忙都市節奏中找回嗅覺與味覺的記憶。",
+                excerpt: "冬日清晨六點，把剛磨好的淺焙耶加雪菲倒進濾杯，細長壺嘴畫出穩定的同心圓。隨著第一縷柑橘與花香散開，整間屋子彷彿被披上了一層暖和的毛毯，提醒著我們：生活不必急著趕路，先喝完這杯咖啡再說。"
+            },
+            {
+                id: 6,
+                title: "紙頁間的微光",
+                author: "陳默然",
+                subLabel: "静かな書店の散歩",
+                category: "散文隨筆",
+                price: 360,
+                featured: false,
+                artType: "ginkgo",
+                quote: "走訪二十四座城市的角落獨立書房。",
+                synopsis: "作者花費三年走訪台灣與日本二十四間隱身巷弄的獨立書店，記錄書店主人與愛書人之間微妙而長久的情感連結。",
+                excerpt: "推開木門時門鈴清脆地響了一聲，舊書與銀杏書籤特有的木質香氣迎面而來。每間獨立書店都像是一座微型的避難所，為那些在白天裡疲憊的人，留一盞不刺眼的黃銅閱讀燈。"
+            },
+            {
+                id: 7,
+                title: "植物學家的手繪筆記",
+                author: "蘇菲亞·林",
+                subLabel: "シダと標本瓶の記録",
+                category: "生活美學",
+                price: 420,
+                featured: false,
+                artType: "fern",
+                quote: "記錄四季蕨類與草木在玻璃瓶裡的靜謐時光。",
+                synopsis: "結合細膩鉛筆素描與植物觀察隨筆，教你如何在一方小小窗台裡，透過玻璃標本瓶與蕨類植栽建立與自然共處的日常儀式。",
+                excerpt: "鐵線蕨在雨後的早晨會舒展出翠綠的羽狀小葉。透過透明玻璃標本瓶觀察葉脈的紋理，你會發現植物從不言語，卻比任何時鐘都更誠實地記錄著季節的更迭。"
+            },
+            {
+                id: 8,
+                title: "器物與光的留白美學",
+                author: "高橋澄江",
+                subLabel: "陶と窓光の余白",
+                category: "設計建築",
+                price: 390,
+                featured: false,
+                artType: "ceramic",
+                quote: "減去多餘裝飾，看見材質最初的溫度。",
+                synopsis: "從粗陶、原木、和紙到建築採光，探討東方空間與器物設計中的「留白」哲學，讓日常器皿成為安頓身心的媒介。",
+                excerpt: "真正耐看的器物，往往在午後窗光斜照的那一刻才展現全貌。格柵窗透進的光影落在未上釉的灰陶碗邊緣，那道安靜的陰影，正是職人在拉坯時刻意留給時間填滿的空間。"
+            }
+        ];
+
+        // 2. 最新活動資料
+        const EVENTS_DATA = [
+            {
+                id: 101,
+                category: "作家講座",
+                title: "《紙頁間的微光》新書分享與手沖咖啡夜",
+                date: "2026-12-19 (六) 19:30 - 21:00",
+                location: "台北大安 · 靜巷本舖",
+                fee: "免費入場（低消一杯店內手沖飲品）",
+                desc: "邀請作者陳默然現場朗讀書中篇章，並與讀者聊聊獨立書店如何在數位時代守住紙本的溫度。"
+            },
+            {
+                id: 102,
+                category: "週末讀書會",
+                title: "週末晨間共讀：《在咖啡冷掉之前》導讀沙龍",
+                date: "2026-12-20 (日) 10:30 - 12:00",
+                location: "台南中西 · 紅磚老屋店",
+                fee: "NT$ 250（含自家淺焙拿鐵一杯與手工書籤）",
+                desc: "在台南紅磚老屋的晨光下，一邊品嚐熱拿鐵一邊聊聊書中最動人的時光回溯故事。"
+            },
+            {
+                id: 103,
+                category: "手沖夜讀",
+                title: "冬夜燭光手沖讀書夜：攜一本書交換手寫書籤",
+                date: "2026-12-24 (四) 20:00 - 22:00",
+                location: "台北大安 & 台南中西同步舉辦",
+                fee: "NT$ 200（含冬季限定肉桂淺焙拿鐵一杯）",
+                desc: "關掉手機通知，在黃銅閱讀燈與手沖香氣陪伴下，靜心共讀兩小時並寫下給陌生讀者的書籤短箋。"
+            },
+            {
+                id: 104,
+                category: "作家講座",
+                title: "從陶碗看見生活：器物與建築採光美學對談",
+                date: "2026-12-27 (日) 15:00 - 16:30",
+                location: "台北大安 · 靜巷本舖",
+                fee: "NT$ 200（可全額折抵當日門市購書消費）",
+                desc: "建築與器物設計師高橋澄江分享手工陶器的觸感與建築光影的共通哲學。"
+            }
+        ];
+
+        // 3. 應用程式唯一狀態管理
+        const appState = {
+            currentPage: 'home',
+            collectedIds: [1, 4],
+            cart: [{ bookId: 1, qty: 1 }],
+            couponDiscount: 0,
+            userPoints: 480,
+            checkedInToday: false,
+            checkinStreak: 4,
+            lotteryDrawnToday: false,
+            shopCategory: 'all',
+            shopKeyword: '',
+            activeReaderBookId: null,
+            activeEventModalId: null,
+            activeTarotMood: 'chill',
+            registeredEvents: [
+                {
+                    title: "《紙頁間的微光》新書分享與手沖咖啡夜",
+                    date: "2026-12-19 (六) 19:30",
+                    location: "台北大安 · 靜巷本舖",
+                    status: "報名成功"
+                }
+            ],
+            readerNotes: {
+                1: [
+                    { author: "大安常客 · 阿哲", text: "每次在雨天重讀這一段，都會忍不住把桌上的熱拿鐵再捧起來暖手。" },
+                    { author: "台南旅人 · 曉晴", text: "雖然改變不了過去，但改變了自己的心境，這句話真的好溫柔。" }
+                ],
+                4: [
+                    { author: "夜讀書友 · 子涵", text: "長大以後再讀小王子，才明白狐狸說的「馴養」需要多少耐心與責任。" }
+                ]
+            }
+        };
+
+        // 4. 生成日系極簡水彩手繪棉紙書封 SVG
+        function buildWashiBookCover(book, isCompact = false) {
+            let svgGraphic = '';
+            switch (book.artType) {
+                case 'coffee':
+                    svgGraphic = `
+                        <circle cx="88" cy="136" r="44" fill="#CBD8DF" opacity="0.74" filter="url(#washi-watercolor)"/>
+                        <circle cx="84" cy="132" r="35" fill="#DCE5EA" opacity="0.55"/>
+                        <g stroke="#5B554E" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <ellipse cx="92" cy="156" rx="28" ry="6.5" fill="#F6F3EB"/>
+                            <path d="M67 156 C73 163, 111 163, 117 156"/>
+                            <path d="M74 132 L77 150 C78 155, 106 155, 107 150 L110 132 Z" fill="#F6F3EB"/>
+                            <ellipse cx="92" cy="132" rx="18" ry="4.2" fill="#8C7B6B" fill-opacity="0.35"/>
+                            <path d="M109 136 C118 135, 119 147, 108 148"/>
+                            <path d="M88 125 C84 114, 95 106, 90 94" stroke-opacity="0.75"/>
+                            <path d="M95 123 C99 113, 89 104, 94 91" stroke-opacity="0.6"/>
+                        </g>
+                    `;
+                    break;
+                case 'wing':
+                    svgGraphic = `
+                        <circle cx="84" cy="144" r="46" fill="#C7D1C1" opacity="0.76" filter="url(#washi-watercolor)"/>
+                        <circle cx="88" cy="140" r="37" fill="#D8E0D3" opacity="0.52"/>
+                        <g stroke="#5B554E" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M46 146 Q58 140 70 145 T96 143 T124 147" stroke-opacity="0.45"/>
+                            <path d="M52 156 Q68 151 84 155 T118 154" stroke-opacity="0.35"/>
+                            <path d="M126 153 L64 136 L58 116 L54 116 L59 139 L126 164 Z" fill="#F6F3EB"/>
+                            <line x1="62" y1="137" x2="126" y2="157" stroke-opacity="0.7"/>
+                            <path d="M74 143 L73 147 L84 150 L85 146"/>
+                            <path d="M92 149 L91 153 L103 157 L104 153"/>
+                        </g>
+                    `;
+                    break;
+                case 'garden':
+                    svgGraphic = `
+                        <circle cx="114" cy="96" r="24" fill="#DF8B68" opacity="0.8" filter="url(#washi-watercolor)"/>
+                        <circle cx="112" cy="94" r="18" fill="#E9A487" opacity="0.5"/>
+                        <g stroke="#5B554E" stroke-width="0.85" fill="none" stroke-linecap="round">
+                            <path d="M78 192 C82 174, 88 164, 86 156 C78 148, 56 144, 42 142"/>
+                            <path d="M102 192 C98 174, 94 164, 98 156 C108 148, 126 144, 140 140"/>
+                            <path d="M44 135 C62 138, 82 144, 92 150 C102 144, 120 137, 138 133"/>
+                            <path d="M56 143 L56 114 M56 128 L47 120 M56 123 L64 116 M56 134 L63 129"/>
+                            <circle cx="47" cy="119" r="1.5"/><circle cx="64" cy="115" r="1.5"/><circle cx="56" cy="112" r="1.5"/>
+                            <path d="M126 141 L126 118 M126 130 L119 124 M126 126 L133 120"/>
+                            <path d="M64 176 L61 168 M64 176 L67 169 M114 174 L111 166 M114 174 L118 167"/>
+                        </g>
+                    `;
+                    break;
+                case 'prince':
+                    svgGraphic = `
+                        <circle cx="92" cy="150" r="38" fill="#F5D782" opacity="0.74" filter="url(#washi-watercolor)"/>
+                        <circle cx="90" cy="148" r="30" fill="#FAE6A8" opacity="0.6"/>
+                        <g stroke="#5B554E" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="62,92 63.2,95 66.5,95 63.8,96.8 64.8,99.8 62,98 59.2,99.8 60.2,96.8 57.5,95 60.8,95" fill="#F5D782"/>
+                            <circle cx="90" cy="152" r="24" fill="#F6F3EB"/>
+                            <path d="M71 137 L74 132 L78 135"/>
+                            <path d="M107 136 L110 132 M110 132 C111 130, 113 131, 111 133"/>
+                            <circle cx="90" cy="113" r="3.2" fill="#F6F3EB"/>
+                            <path d="M87 110 L89 108 L91 110 L93 108"/>
+                            <path d="M87 117 L93 117 L94 126 L86 126 Z" fill="#F6F3EB"/>
+                            <line x1="88" y1="126" x2="88" y2="129"/>
+                            <line x1="92" y1="126" x2="92" y2="129"/>
+                            <path d="M92 117 C98 116, 104 118, 109 115 C104 119, 98 120, 92 119" fill="#F5D782"/>
+                        </g>
+                    `;
+                    break;
+                case 'kettle':
+                    svgGraphic = `
+                        <circle cx="88" cy="142" r="43" fill="#DEC4AA" opacity="0.74" filter="url(#washi-watercolor)"/>
+                        <g stroke="#5B554E" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="62,134 84,134 79,147 67,147" fill="#F6F3EB"/>
+                            <path d="M64 147 L82 147 L85 162 L61 162 Z" fill="#F6F3EB"/>
+                            <path d="M96 138 L116 138 L119 158 L93 158 Z" fill="#F6F3EB"/>
+                            <path d="M95 152 C88 148, 86 134, 80 130" />
+                            <path d="M117 141 C124 141, 124 153, 118 153"/>
+                            <ellipse cx="106" cy="138" rx="9" ry="2.2" fill="#F6F3EB"/>
+                        </g>
+                    `;
+                    break;
+                case 'ginkgo':
+                    svgGraphic = `
+                        <circle cx="88" cy="138" r="42" fill="#D4CEDE" opacity="0.75" filter="url(#washi-watercolor)"/>
+                        <g stroke="#5B554E" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M56 154 Q72 149 88 155 Q104 149 120 154 L120 164 Q104 159 88 165 Q72 159 56 164 Z" fill="#F6F3EB"/>
+                            <line x1="88" y1="155" x2="88" y2="165"/>
+                            <path d="M88 144 L88 131"/>
+                            <path d="M88 131 C76 125, 76 112, 85 110 C87 114, 89 114, 91 110 C100 112, 100 125, 88 131 Z" fill="#F6F3EB"/>
+                        </g>
+                    `;
+                    break;
+                case 'fern':
+                    svgGraphic = `
+                        <circle cx="88" cy="140" r="42" fill="#CBD4BE" opacity="0.76" filter="url(#washi-watercolor)"/>
+                        <g stroke="#5B554E" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="76" y="134" width="24" height="30" rx="4" fill="#F6F3EB" fill-opacity="0.7"/>
+                            <rect x="82" y="129" width="12" height="5" rx="1" fill="#DEC9B4"/>
+                            <path d="M88 161 C87 148, 88 136, 90 122"/>
+                            <path d="M88 152 L82 148 M88 152 L94 148 M88 144 L81 140 M88 144 L95 140 M89 136 L83 132 M89 136 L94 132"/>
+                        </g>
+                    `;
+                    break;
+                default:
+                    svgGraphic = `
+                        <circle cx="88" cy="138" r="42" fill="#D8D0C5" opacity="0.78" filter="url(#washi-watercolor)"/>
+                        <g stroke="#5B554E" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="64" y="106" width="48" height="46" stroke-opacity="0.45"/>
+                            <line x1="88" y1="106" x2="88" y2="152" stroke-opacity="0.35"/>
+                            <path d="M68 146 C68 160, 108 160, 108 146 Z" fill="#F6F3EB"/>
+                            <ellipse cx="88" cy="146" rx="20" ry="4" fill="#F6F3EB"/>
+                            <path d="M80 158 L96 158"/>
+                        </g>
+                    `;
+            }
+
+            if (isCompact) {
+                return `<svg viewBox="0 0 180 240" class="w-full h-full block">${svgGraphic}</svg>`;
+            }
+
+            const titleSize = book.title.length > 8 ? '11.5px' : '13px';
+            return `
+                <div class="w-36 h-48 washi-cover rounded-xs overflow-hidden relative select-none transform group-hover:-translate-y-1.5 transition duration-300">
+                    <svg viewBox="0 0 180 240" class="w-full h-full block">${svgGraphic}</svg>
+                    <div class="absolute top-5 right-5 vertical-title font-semibold text-cocoa leading-none" style="font-size: ${titleSize};">
+                        ${book.title}
+                    </div>
+                    <div class="absolute top-16 left-5 vertical-sub text-[6px] text-muted/80">
+                        ${book.subLabel}
+                    </div>
+                    <div class="absolute bottom-3.5 inset-x-0 text-center">
+                        <span class="font-serif-tc text-[7.5px] tracking-[0.2em] text-cocoa/85 block">${book.author}</span>
+                        <span class="font-serif-tc text-[6px] tracking-widest text-muted block mt-0.5">— 著 —</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 5. 頁面切換（無刷新＋自動捲回頂部）
+        function switchPage(pageKey) {
+            appState.currentPage = pageKey;
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById(`view-${pageKey}`);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.nav === pageKey) {
+                    btn.classList.add('bg-latte', 'text-espresso', 'font-bold');
+                } else {
+                    btn.classList.remove('bg-latte', 'text-espresso', 'font-bold');
+                }
+            });
+
+            if (pageKey === 'collect') {
+                renderCollectPage();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileNav() {
+            const drawer = document.getElementById('mobile-nav-drawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        // 6. 渲染書籍卡片
+        function createBookCardMarkup(book, showRemoveBtn = false) {
+            const isCollected = appState.collectedIds.includes(book.id);
+            return `
+                <div class="bg-card rounded-2xl border border-line p-4 shadow-2xs hover:shadow-md transition flex flex-col justify-between group">
+                    <div>
+                        <div onclick="openReaderModal(${book.id})" class="relative h-60 rounded-xl bg-latte/45 p-4 flex items-center justify-center mb-4 overflow-hidden cursor-pointer">
+                            <button type="button" onclick="event.stopPropagation(); toggleBookCollect(${book.id})" title="${isCollected ? '取消收藏' : '加入收藏'}"
+                                class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/95 hover:bg-white shadow-xs flex items-center justify-center transition">
+                                <span class="text-base ${isCollected ? 'text-rose-500' : 'text-muted'}">${isCollected ? '♥' : '♡'}</span>
+                            </button>
+
+                            <span class="absolute bottom-2.5 left-3 z-10 px-2 py-0.5 rounded bg-white/90 text-[10px] font-medium text-espresso opacity-0 group-hover:opacity-100 transition">點擊試讀</span>
+
+                            ${buildWashiBookCover(book, false)}
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-medium text-caramel">${book.category}</span>
+                                <button type="button" onclick="openReaderModal(${book.id})" class="text-[11px] text-espresso hover:underline">試讀章節</button>
+                            </div>
+                            <h3 onclick="openReaderModal(${book.id})" class="font-serif-tc font-bold text-base text-cocoa line-clamp-1 cursor-pointer hover:text-espresso transition">${book.title}</h3>
+                            <p class="text-xs text-muted">${book.author}</p>
+                            <p class="text-xs text-muted/90 italic pt-1 line-clamp-1">「${book.quote}」</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 mt-4 border-t border-line flex items-center justify-between gap-2">
+                        <span class="font-bold text-cocoa">NT$ ${book.price}</span>
+                        <div class="flex gap-1.5">
+                            ${showRemoveBtn ? `
+                                <button type="button" onclick="toggleBookCollect(${book.id})" class="px-2.5 py-2 rounded-xl border border-line text-xs text-muted hover:bg-latte transition">取消收藏</button>
+                            ` : ''}
+                            <button type="button" onclick="addBookToCart(${book.id})" class="px-3.5 py-2 rounded-xl bg-espresso hover:bg-espressoHover text-white text-xs font-medium transition">
+                                + 購書袋
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAllBookGrids() {
+            const homeShelf = document.getElementById('home-featured-shelf');
+            if (homeShelf) {
+                homeShelf.innerHTML = CATALOG_BOOKS.map(b => `
+                    <div class="w-[240px] sm:w-[260px] shrink-0 snap-start">
+                        ${createBookCardMarkup(b)}
+                    </div>
+                `).join('');
+            }
+
+            const shopShelf = document.getElementById('shop-highlight-shelf');
+            if (shopShelf) {
+                shopShelf.innerHTML = CATALOG_BOOKS.map(b => `
+                    <div onclick="openReaderModal(${b.id})" class="w-[215px] shrink-0 snap-start bg-card hover:bg-paper rounded-xl border border-line p-3 flex items-center gap-3 cursor-pointer transition shadow-2xs group">
+                        <div class="w-12 h-16 washi-cover rounded-xs overflow-hidden shrink-0 group-hover:-translate-y-0.5 transition">
+                            ${buildWashiBookCover(b, true)}
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[10px] text-caramel block">${b.category}</span>
+                            <h4 class="font-serif-tc text-xs font-bold text-cocoa truncate group-hover:text-espresso">${b.title}</h4>
+                            <span class="text-[11px] text-muted block truncate">${b.author}</span>
+                            <span class="text-xs font-bold text-espresso mt-0.5 block">NT$ ${b.price}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const shopGrid = document.getElementById('shop-books-grid');
+            if (shopGrid) {
+                const kw = appState.shopKeyword.trim().toLowerCase();
+                const filtered = CATALOG_BOOKS.filter(b => {
+                    const matchCat = appState.shopCategory === 'all' || b.category === appState.shopCategory;
+                    const matchKw = !kw || b.title.toLowerCase().includes(kw) || b.author.toLowerCase().includes(kw) || b.category.toLowerCase().includes(kw);
+                    return matchCat && matchKw;
+                });
+
+                if (filtered.length === 0) {
+                    shopGrid.innerHTML = `<div class="col-span-full bg-card rounded-2xl border border-line p-10 text-center text-sm text-muted">找不到符合「${appState.shopKeyword}」的館藏書籍，請試試其他關鍵字。</div>`;
+                } else {
+                    shopGrid.innerHTML = filtered.map(b => createBookCardMarkup(b)).join('');
+                }
+            }
+
+            renderCollectPage();
+        }
+
+        // 7. 咖啡書籤塔羅抽牌／3D 翻牌占卜
+        const TAROT_MOOD_DECKS = {
+            chill: {
+                label: "想放空發呆",
+                cards: [
+                    { arcana: "I · 晨霧濾杯", verse: "把思緒交給手沖壺的水流", bookId: 5, prescription: "今日宜慢行。泡一壺淺焙咖啡，在三十六種日常氣味裡讓緊繃的肩膀鬆下來。" },
+                    { arcana: "II · 靜巷木窗", verse: "在無人打擾的角落翻一頁書", bookId: 6, prescription: "走進巷弄裡的紙本避難所，讓黃銅閱讀燈陪你度過一個不用看時鐘的下午。" },
+                    { arcana: "III · 玻璃標本瓶", verse: "聽見植物在窗台呼吸的聲音", bookId: 7, prescription: "什麼都不必急著決定，像鐵線蕨一樣在雨後安靜舒展就好。" },
+                    { arcana: "IV · 陶碗留白", verse: "減去多餘雜訊，只留下光影", bookId: 8, prescription: "替今天的生活清出一塊空白，午後窗光會替你填滿溫柔。" }
+                ]
+            },
+            rain: {
+                label: "微雨的午後",
+                cards: [
+                    { arcana: "I · 銀色咖啡壺", verse: "在咖啡冷掉之前重逢心意", bookId: 1, prescription: "雨聲是最好的背景樂。捧起溫熱的拿鐵，讀一段關於時間與救贖的溫柔故事。" },
+                    { arcana: "II · 分岔花徑", verse: "每條小徑都通往不同的風景", bookId: 3, prescription: "雨滴敲打窗玻璃時，最適合跟著波赫士走進時間與記憶交織的花園。" },
+                    { arcana: "III · 書頁微光", verse: "雨天推開木門聽見風鈴聲", bookId: 6, prescription: "讓二十四座獨立書店的燈火，替潮濕的午後烘乾一絲微涼。" },
+                    { arcana: "IV · 節氣廚房", verse: "用一碗熱氣騰騰的香氣取暖", bookId: 5, prescription: "外頭下著雨，屋裡正煮著生活裡最療癒的三十六種氣味。" }
+                ]
+            },
+            courage: {
+                label: "需要一點勇氣",
+                cards: [
+                    { arcana: "I · 銀翼穿雲", verse: "朝著黎明的方向獨自飛行", bookId: 2, prescription: "黑夜越深，星光越清晰。像夜航西飛一樣相信自己的直覺與翅膀。" },
+                    { arcana: "II · B612 星球", verse: "為你所馴養的玫瑰負起責任", bookId: 4, prescription: "真正的勇氣不是不害怕，而是帶著溫柔繼續往前走。" },
+                    { arcana: "III · 時間迷宮", verse: "勇敢踏出分岔路口的第一步", bookId: 3, prescription: "不必害怕選錯路，因為每一次出發都會開出屬於你的花園。" },
+                    { arcana: "IV · 熱氣未散", verse: "趁現在說出心底最真實的話", bookId: 1, prescription: "在咖啡冷掉之前，把想見的人與想做的事放進今天的行動裡。" }
+                ]
+            },
+            night: {
+                label: "深夜失眠時",
+                cards: [
+                    { arcana: "I · 星辰狐狸", verse: "用眼睛看不見的才最珍貴", bookId: 4, prescription: "深夜適合關掉刺眼的螢幕，讓小王子與狐狸在麥田風聲裡陪你入眠。" },
+                    { arcana: "II · 夜航星圖", verse: "宇宙裡清醒而平靜的航行", bookId: 2, prescription: "睡不著也沒關係，把失眠的夜晚當成一場飛越雲海的靜謐旅行。" },
+                    { arcana: "III · 灰陶月光", verse: "在器物的靜默中安頓身心", bookId: 8, prescription: "夜深人靜時，感受材質與留白帶來的平靜呼吸節奏。" },
+                    { arcana: "IV · 深夜咖啡館", verse: "為疲憊的靈魂留一盞暖燈", bookId: 1, prescription: "在城市的角落裡，永遠有一杯剛沖好的熱咖啡等著安撫你的夜。" }
+                ]
+            },
+            inspire: {
+                label: "尋找生活靈感",
+                cards: [
+                    { arcana: "I · 蕨類手札", verse: "從一株草木看見四季更迭", bookId: 7, prescription: "靈感往往躲在微小的細節裡，打開植物學家的手繪筆記重新觀察世界。" },
+                    { arcana: "II · 窗光幾何", verse: "留白之處正是創造的起點", bookId: 8, prescription: "替書桌與腦海留出一點空白，新的想法自然會隨著光影走進來。" },
+                    { arcana: "III · 平行花園", verse: "打開通往無數可能的想像", bookId: 3, prescription: "跳脫直線思考，讓波赫士帶你看見故事的另一種寫法。" },
+                    { arcana: "IV · 晨間手沖", verse: "從日常儀式感喚醒五感", bookId: 5, prescription: "換一種豆子、換一個角度散步，平凡的今天就能煮出全新的靈感。" }
+                ]
+            }
+        };
+
+        function selectTarotMood(moodKey, btnEl) {
+            appState.activeTarotMood = moodKey;
+            document.querySelectorAll('.tarot-mood-btn').forEach(btn => {
+                btn.classList.remove('bg-espresso', 'text-white', 'border-espresso');
+                btn.classList.add('bg-paper', 'text-cocoa', 'border-line');
+            });
+            if (btnEl) {
+                btnEl.classList.add('bg-espresso', 'text-white', 'border-espresso');
+                btnEl.classList.remove('bg-paper', 'text-cocoa', 'border-line');
+            }
+            renderTarotDeck(true);
+        }
+
+        function shuffleTarotDeck() {
+            const deck = TAROT_MOOD_DECKS[appState.activeTarotMood];
+            if (!deck) return;
+            for (let i = deck.cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck.cards[i], deck.cards[j]] = [deck.cards[j], deck.cards[i]];
+            }
+            renderTarotDeck(true);
+            showGlobalToast('已重新洗牌，請憑直覺點選一張書籤占卜牌！');
+        }
+
+        function renderTarotDeck(withShuffleAnim = false) {
+            const container = document.getElementById('tarot-cards-row');
+            const banner = document.getElementById('tarot-revealed-banner');
+            if (!container) return;
+
+            if (banner) {
+                banner.classList.add('hidden');
+            }
+
+            const deck = TAROT_MOOD_DECKS[appState.activeTarotMood] || TAROT_MOOD_DECKS.chill;
+            const romanNumerals = ['I', 'II', 'III', 'IV'];
+
+            container.innerHTML = deck.cards.map((card, idx) => {
+                const book = CATALOG_BOOKS.find(b => b.id === card.bookId) || CATALOG_BOOKS[0];
+                return `
+                    <div onclick="flipTarotCard(${idx}, this)" class="tarot-card tarot-perspective min-w-[235px] sm:min-w-[250px] lg:min-w-0 h-[330px] shrink-0 snap-center cursor-pointer select-none ${withShuffleAnim ? 'deck-shuffling' : ''}">
+                        <div class="tarot-card-inner">
+                            <div class="tarot-face tarot-back p-5 text-[#F7F3EE] flex flex-col justify-between items-center text-center relative overflow-hidden">
+                                <div class="absolute inset-2.5 border border-[#C8A97E]/45 rounded-xl pointer-events-none"></div>
+                                <span class="text-[11px] tracking-[0.25em] text-[#DFC49B] mt-1">LIGHT & LATTE</span>
+                                <div class="space-y-2.5 z-10">
+                                    <div class="w-12 h-12 mx-auto rounded-full border border-[#C8A97E]/70 flex items-center justify-center text-xl bg-white/5">
+                                        ☕
+                                    </div>
+                                    <span class="font-serif-tc text-base font-bold tracking-widest block text-[#FAF3E8]">書籤占卜 · ${romanNumerals[idx]}</span>
+                                    <span class="text-[11px] text-[#E5D5BE]/85 block">點擊翻開今日書方</span>
+                                </div>
+                                <span class="text-[10px] tracking-widest text-[#C8A97E] mb-1">✦ 拾光咖啡書店 ✦</span>
+                            </div>
+
+                            <div class="tarot-face tarot-front p-4 flex flex-col justify-between items-center text-center">
+                                <div class="w-full flex items-center justify-between text-[10px] text-caramel font-bold border-b border-line pb-1.5">
+                                    <span>${card.arcana}</span>
+                                    <span>${deck.label}</span>
+                                </div>
+
+                                <div class="my-1.5 transform scale-90 origin-center">
+                                    ${buildWashiBookCover(book, false)}
+                                </div>
+
+                                <div class="space-y-1 w-full">
+                                    <h3 class="font-serif-tc text-sm font-bold text-cocoa truncate">《${book.title}》</h3>
+                                    <p class="text-[11px] text-espresso font-medium line-clamp-1">「${card.verse}」</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function flipTarotCard(cardIndex, cardEl) {
+            if (!cardEl) return;
+            const deck = TAROT_MOOD_DECKS[appState.activeTarotMood] || TAROT_MOOD_DECKS.chill;
+            const card = deck.cards[cardIndex];
+            if (!card) return;
+            const book = CATALOG_BOOKS.find(b => b.id === card.bookId) || CATALOG_BOOKS[0];
+
+            cardEl.classList.add('is-flipped');
+
+            const banner = document.getElementById('tarot-revealed-banner');
+            if (banner) {
+                banner.classList.remove('hidden');
+                banner.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-espresso text-white text-[11px] font-medium">${card.arcana}</span>
+                            <span class="font-serif-tc text-base font-bold text-cocoa">《${book.title}》— ${card.verse}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">${card.prescription}</p>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <button type="button" onclick="openReaderModal(${book.id})" class="px-4 py-2 rounded-xl bg-espresso hover:bg-espressoHover text-white text-xs font-medium transition whitespace-nowrap">立即試讀</button>
+                        <button type="button" onclick="addBookToCart(${book.id})" class="px-4 py-2 rounded-xl bg-card hover:bg-latte border border-line text-xs font-medium text-cocoa transition whitespace-nowrap">+ 購書袋</button>
+                    </div>
+                `;
+            }
+            showGlobalToast(`翻開「${card.arcana}」：為你抽中《${book.title}》`);
+        }
+
+        // 7B. 橫向書架滑動、自動輪播與全站滾動揭示
+        let shelfAutoplayTimer = null;
+        let isShelfAutoplayPausedByUser = false;
+        let isShelfHoveredOrTouched = false;
+
+        function slideShelfBy(shelfId, deltaX) {
+            const shelf = document.getElementById(shelfId);
+            if (!shelf) return;
+            shelf.scrollBy({ left: deltaX, behavior: 'smooth' });
+        }
+
+        function stepAutoplayShelves() {
+            if (isShelfAutoplayPausedByUser || isShelfHoveredOrTouched) return;
+
+            ['shop-highlight-shelf', 'home-featured-shelf'].forEach(shelfId => {
+                const shelf = document.getElementById(shelfId);
+                if (!shelf || shelf.offsetParent === null) return;
+                const maxScroll = shelf.scrollWidth - shelf.clientWidth;
+                if (maxScroll <= 0) return;
+
+                const stepWidth = shelfId === 'shop-highlight-shelf' ? 231 : 275;
+                if (shelf.scrollLeft + stepWidth >= maxScroll - 8) {
+                    shelf.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                    shelf.scrollBy({ left: stepWidth, behavior: 'smooth' });
+                }
+            });
+        }
+
+        function startShelfAutoplay() {
+            if (shelfAutoplayTimer) clearInterval(shelfAutoplayTimer);
+            shelfAutoplayTimer = setInterval(stepAutoplayShelves, 2800);
+        }
+
+        function toggleShelfAutoplay() {
+            isShelfAutoplayPausedByUser = !isShelfAutoplayPausedByUser;
+            const btn = document.getElementById('btn-toggle-shelf-autoplay');
+            const badge = document.getElementById('shop-autoplay-badge');
+            if (isShelfAutoplayPausedByUser) {
+                if (btn) btn.textContent = '播放';
+                if (badge) {
+                    badge.textContent = '❚❚ 已暫停輪播';
+                    badge.classList.remove('text-espresso');
+                    badge.classList.add('text-muted');
+                }
+            } else {
+                if (btn) btn.textContent = '暫停';
+                if (badge) {
+                    badge.textContent = '● 自動輪播中';
+                    badge.classList.add('text-espresso');
+                    badge.classList.remove('text-muted');
+                }
+            }
+        }
+
+        function setupSlidingInteractions() {
+            document.querySelectorAll('.draggable-shelf').forEach(shelf => {
+                let isDown = false;
+                let startX = 0;
+                let scrollLeftStart = 0;
+                let moved = false;
+
+                shelf.addEventListener('mouseenter', () => {
+                    isShelfHoveredOrTouched = true;
+                });
+
+                shelf.addEventListener('touchstart', () => {
+                    isShelfHoveredOrTouched = true;
+                }, { passive: true });
+
+                shelf.addEventListener('touchend', () => {
+                    setTimeout(() => { isShelfHoveredOrTouched = false; }, 1800);
+                }, { passive: true });
+
+                shelf.addEventListener('mousedown', (e) => {
+                    isDown = true;
+                    isShelfHoveredOrTouched = true;
+                    moved = false;
+                    startX = e.pageX - shelf.offsetLeft;
+                    scrollLeftStart = shelf.scrollLeft;
+                });
+
+                shelf.addEventListener('mouseleave', () => {
+                    isDown = false;
+                    isShelfHoveredOrTouched = false;
+                });
+
+                shelf.addEventListener('mouseup', () => {
+                    isDown = false;
+                });
+
+                shelf.addEventListener('mousemove', (e) => {
+                    if (!isDown) return;
+                    e.preventDefault();
+                    const x = e.pageX - shelf.offsetLeft;
+                    const walk = (x - startX) * 1.4;
+                    if (Math.abs(walk) > 6) moved = true;
+                    shelf.scrollLeft = scrollLeftStart - walk;
+                });
+
+                shelf.addEventListener('click', (e) => {
+                    if (moved) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        moved = false;
+                    }
+                }, true);
+
+                if (shelf.id === 'home-featured-shelf') {
+                    shelf.addEventListener('scroll', () => {
+                        const indicator = document.getElementById('home-shelf-indicator');
+                        if (!indicator) return;
+                        const maxScroll = shelf.scrollWidth - shelf.clientWidth;
+                        if (maxScroll <= 0) return;
+                        const ratio = Math.min(1, Math.max(0, shelf.scrollLeft / maxScroll));
+                        indicator.style.width = `${30 + ratio * 70}%`;
+                    });
+                }
+            });
+
+            startShelfAutoplay();
+
+            const revealEls = document.querySelectorAll('.reveal-on-scroll');
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                        }
+                    });
+                }, { threshold: 0.12 });
+                revealEls.forEach(el => observer.observe(el));
+            } else {
+                revealEls.forEach(el => el.classList.add('is-visible'));
+            }
+
+            window.addEventListener('scroll', () => {
+                const bar = document.getElementById('top-scroll-progress');
+                if (!bar) return;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+                bar.style.width = `${pct}%`;
+            }, { passive: true });
+        }
+
+        function renderCollectPage() {
+            const collectGrid = document.getElementById('collect-books-grid');
+            if (!collectGrid) return;
+            const saved = CATALOG_BOOKS.filter(b => appState.collectedIds.includes(b.id));
+            if (saved.length === 0) {
+                collectGrid.innerHTML = `<div class="col-span-full bg-card rounded-2xl border border-line p-12 text-center text-sm text-muted">目前尚未收藏任何書籍，前往「線上買書」點擊右上角愛心即可加入收藏！</div>`;
+                return;
+            }
+            collectGrid.innerHTML = saved.map(b => createBookCardMarkup(b, true)).join('');
+        }
+
+        function filterShopBooks(cat, btnEl) {
+            appState.shopCategory = cat;
+            document.querySelectorAll('.shop-cat-btn').forEach(btn => {
+                btn.classList.remove('bg-espresso', 'text-white');
+                btn.classList.add('bg-card', 'text-cocoa', 'border', 'border-line');
+            });
+            if (btnEl) {
+                btnEl.classList.add('bg-espresso', 'text-white');
+                btnEl.classList.remove('bg-card', 'text-cocoa', 'border', 'border-line');
+            }
+            renderAllBookGrids();
+        }
+
+        function handleShopSearch(val) {
+            appState.shopKeyword = val;
+            renderAllBookGrids();
+        }
+
+        function toggleBookCollect(bookId) {
+            const book = CATALOG_BOOKS.find(b => b.id === bookId);
+            if (!book) return;
+            const idx = appState.collectedIds.indexOf(bookId);
+            if (idx > -1) {
+                appState.collectedIds.splice(idx, 1);
+                showGlobalToast(`已將《${book.title}》移出收藏`);
+            } else {
+                appState.collectedIds.push(bookId);
+                showGlobalToast(`已將《${book.title}》加入我的收藏`);
+            }
+            syncAllBadges();
+            renderAllBookGrids();
+        }
+
+        // 8. 書籍章節試讀與讀者劃線筆記彈窗
+        function openReaderModal(bookId) {
+            const book = CATALOG_BOOKS.find(b => b.id === bookId);
+            if (!book) return;
+            appState.activeReaderBookId = bookId;
+
+            document.getElementById('reader-cat').textContent = book.category;
+            document.getElementById('reader-title').textContent = book.title;
+            document.getElementById('reader-author').textContent = `${book.author} 著`;
+            document.getElementById('reader-quote').textContent = `「${book.quote}」`;
+            document.getElementById('reader-desc').textContent = book.synopsis;
+            document.getElementById('reader-price').textContent = `NT$ ${book.price}`;
+            document.getElementById('reader-cover-container').innerHTML = buildWashiBookCover(book, false);
+            document.getElementById('reader-excerpt').textContent = book.excerpt;
+
+            document.getElementById('reader-btn-cart').onclick = function() {
+                addBookToCart(book.id);
+            };
+
+            const collectBtn = document.getElementById('reader-btn-collect');
+            const updateCollectBtnLabel = () => {
+                const saved = appState.collectedIds.includes(book.id);
+                collectBtn.textContent = saved ? '♥ 已在收藏清單' : '♡ 加入收藏';
+            };
+            updateCollectBtnLabel();
+            collectBtn.onclick = function() {
+                toggleBookCollect(book.id);
+                updateCollectBtnLabel();
+            };
+
+            renderReaderNotesList(bookId);
+
+            const modal = document.getElementById('modal-book-reader');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReaderModal() {
+            const modal = document.getElementById('modal-book-reader');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function changeReaderFont(sizeClass) {
+            const box = document.getElementById('reader-excerpt');
+            box.classList.remove('text-xs', 'text-sm', 'text-base');
+            box.classList.add(sizeClass);
+        }
+
+        function changeReaderBg(mode) {
+            const box = document.getElementById('reader-excerpt');
+            if (mode === 'warm') {
+                box.classList.remove('bg-[#F7F3EE]');
+                box.classList.add('bg-[#EAE0D1]');
+            } else {
+                box.classList.remove('bg-[#EAE0D1]');
+                box.classList.add('bg-[#F7F3EE]');
+            }
+        }
+
+        function renderReaderNotesList(bookId) {
+            const container = document.getElementById('reader-notes-container');
+            const list = appState.readerNotes[bookId] || [
+                { author: "拾光選書人", text: "歡迎在這段試讀文字下方，留下你第一個閱讀共鳴劃線！" }
+            ];
+            container.innerHTML = list.map(item => `
+                <div class="p-3 rounded-xl bg-paper border border-line text-xs space-y-1">
+                    <span class="font-bold text-espresso block">${item.author}</span>
+                    <p class="text-cocoa">${item.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function addReaderNote(e) {
+            e.preventDefault();
+            const bookId = appState.activeReaderBookId;
+            if (!bookId) return;
+            const input = document.getElementById('reader-note-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const userName = document.getElementById('acc-name-display').textContent || '林書語';
+            if (!appState.readerNotes[bookId]) {
+                appState.readerNotes[bookId] = [];
+            }
+            appState.readerNotes[bookId].unshift({
+                author: `讀者 · ${userName}`,
+                text: text
+            });
+            input.value = '';
+            renderReaderNotesList(bookId);
+            showGlobalToast('已留下你的讀者劃線共鳴筆記！');
+        }
+
+        // 9. 最新活動渲染與報名
+        function renderEventsGrid(category = 'all') {
+            const grid = document.getElementById('activity-cards-grid');
+            if (!grid) return;
+            const filtered = category === 'all' ? EVENTS_DATA : EVENTS_DATA.filter(ev => ev.category === category);
+            grid.innerHTML = filtered.map(ev => `
+                <div class="bg-card rounded-2xl border border-line p-6 shadow-2xs flex flex-col justify-between space-y-4">
+                    <div class="space-y-2.5">
+                        <div class="flex justify-between items-center">
+                            <span class="px-3 py-1 rounded-full bg-latte text-espresso text-xs font-bold">${ev.category}</span>
+                            <span class="text-xs text-muted">${ev.location}</span>
+                        </div>
+                        <h3 class="font-serif-tc text-xl font-bold text-cocoa">${ev.title}</h3>
+                        <p class="text-sm text-muted leading-relaxed">${ev.desc}</p>
+                    </div>
+                    <div class="pt-4 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-xs space-y-1">
+                            <span class="block text-cocoa font-medium">🕒 ${ev.date}</span>
+                            <span class="block text-espresso">🎟️ ${ev.fee}</span>
+                        </div>
+                        <button type="button" onclick="openEventModal(${ev.id})" class="px-4 py-2.5 rounded-xl bg-espresso hover:bg-espressoHover text-white text-xs font-medium transition whitespace-nowrap">
+                            立即報名
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterActivityCategory(cat, btnEl) {
+            document.querySelectorAll('.act-cat-btn').forEach(btn => {
+                btn.classList.remove('bg-espresso', 'text-white');
+                btn.classList.add('bg-card', 'text-cocoa', 'border', 'border-line');
+            });
+            if (btnEl) {
+                btnEl.classList.add('bg-espresso', 'text-white');
+                btnEl.classList.remove('bg-card', 'text-cocoa', 'border', 'border-line');
+            }
+            renderEventsGrid(cat);
+        }
+
+        function openEventModal(eventId) {
+            const ev = EVENTS_DATA.find(x => x.id === eventId);
+            if (!ev) return;
+            appState.activeEventModalId = eventId;
+            document.getElementById('event-modal-title').textContent = ev.title;
+            document.getElementById('event-modal-info').textContent = `${ev.date} ｜ ${ev.location} ｜ ${ev.fee}`;
+            const modal = document.getElementById('modal-event-signup');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEventModal() {
+            const modal = document.getElementById('modal-event-signup');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitEventRegistration(e) {
+            e.preventDefault();
+            const ev = EVENTS_DATA.find(x => x.id === appState.activeEventModalId);
+            if (!ev) return;
+            appState.registeredEvents.unshift({
+                title: ev.title,
+                date: ev.date,
+                location: ev.location,
+                status: "報名成功"
+            });
+            renderAccountEventsList();
+            closeEventModal();
+            showGlobalToast(`已完成「${ev.title}」報名，已同步寫入我的帳戶！`);
+        }
+
+        // 10. 門市互動座位圖選位與預約
+        function chooseSeatZone(zoneName, btnEl) {
+            document.getElementById('seat-form-zone').value = zoneName;
+            document.querySelectorAll('.seat-zone-card').forEach(card => {
+                card.classList.remove('bg-espresso', 'text-white', 'border-espresso');
+                card.classList.add('bg-paper', 'text-cocoa', 'border-line');
+                const sub = card.querySelectorAll('span')[1];
+                if (sub) {
+                    sub.classList.remove('opacity-90');
+                    sub.classList.add('text-muted');
+                }
+            });
+            if (btnEl) {
+                btnEl.classList.add('bg-espresso', 'text-white', 'border-espresso');
+                btnEl.classList.remove('bg-paper', 'text-cocoa', 'border-line');
+                const activeSub = btnEl.querySelectorAll('span')[1];
+                if (activeSub) {
+                    activeSub.classList.add('opacity-90');
+                    activeSub.classList.remove('text-muted');
+                }
+            }
+            showGlobalToast(`已選取「${zoneName}」`);
+        }
+
+        function submitSeatReservation(e) {
+            e.preventDefault();
+            const store = document.getElementById('seat-form-store').value;
+            const zone = document.getElementById('seat-form-zone').value;
+            const date = document.getElementById('seat-form-date').value;
+            showGlobalToast(`預約成功！已為您保留 ${date}「${store} - ${zone}」`);
+        }
+
+        // 11. 購書袋抽屜、優惠碼與閱讀點數折抵結帳
+        function openCartDrawer() {
+            renderCartDrawer();
+            document.getElementById('cart-backdrop').classList.remove('hidden');
+            document.getElementById('cart-panel').classList.remove('translate-x-full');
+        }
+
+        function closeCartDrawer() {
+            document.getElementById('cart-backdrop').classList.add('hidden');
+            document.getElementById('cart-panel').classList.add('translate-x-full');
+        }
+
+        function addBookToCart(bookId) {
+            const book = CATALOG_BOOKS.find(b => b.id === bookId);
+            if (!book) return;
+            const existing = appState.cart.find(item => item.bookId === bookId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                appState.cart.push({ bookId, qty: 1 });
+            }
+            syncAllBadges();
+            renderCartDrawer();
+            showGlobalToast(`已將《${book.title}》放入購書袋`);
+        }
+
+        function changeCartItemQty(bookId, delta) {
+            const idx = appState.cart.findIndex(item => item.bookId === bookId);
+            if (idx === -1) return;
+            appState.cart[idx].qty += delta;
+            if (appState.cart[idx].qty <= 0) {
+                appState.cart.splice(idx, 1);
+            }
+            syncAllBadges();
+            renderCartDrawer();
+        }
+
+        function applyCouponShortcut(code) {
+            document.getElementById('cart-coupon-input').value = code;
+            applyCartCoupon();
+            openCartDrawer();
+        }
+
+        function applyCartCoupon() {
+            const raw = document.getElementById('cart-coupon-input').value.trim().toUpperCase();
+            const msgEl = document.getElementById('cart-coupon-msg');
+            if (raw === 'LATTE100') {
+                appState.couponDiscount = 100;
+                msgEl.textContent = '✓ 已成功套用「LATTE100」折抵 NT$ 100';
+                msgEl.className = 'text-xs mt-1 text-emerald-700';
+                showGlobalToast('優惠碼 LATTE100 已套用！');
+            } else if (!raw) {
+                appState.couponDiscount = 0;
+                msgEl.className = 'text-xs mt-1 hidden';
+            } else {
+                appState.couponDiscount = 0;
+                msgEl.textContent = '✕ 無效的優惠碼，請輸入 LATTE100';
+                msgEl.className = 'text-xs mt-1 text-rose-600';
+            }
+            renderCartDrawer();
+        }
+
+        function renderCartDrawer() {
+            const listEl = document.getElementById('cart-items-list');
+            let subtotal = 0;
+
+            if (appState.cart.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-12 text-sm text-muted">購書袋目前空空的，去挑一本好書吧！</div>`;
+            } else {
+                listEl.innerHTML = appState.cart.map(item => {
+                    const book = CATALOG_BOOKS.find(b => b.id === item.bookId);
+                    subtotal += book.price * item.qty;
+                    return `
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-paper border border-line">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-14 washi-cover rounded-xs overflow-hidden shrink-0">
+                                    ${buildWashiBookCover(book, true)}
+                                </div>
+                                <div>
+                                    <h4 class="font-serif-tc text-sm font-bold text-cocoa">${book.title}</h4>
+                                    <span class="text-xs text-muted">NT$ ${book.price}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="changeCartItemQty(${book.id}, -1)" class="w-6 h-6 rounded bg-card border border-line text-xs hover:bg-latte">-</button>
+                                <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                                <button type="button" onclick="changeCartItemQty(${book.id}, 1)" class="w-6 h-6 rounded bg-card border border-line text-xs hover:bg-latte">+</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const couponOff = subtotal > 0 ? Math.min(appState.couponDiscount, subtotal) : 0;
+            const afterCoupon = Math.max(0, subtotal - couponOff);
+
+            const usePoints = document.getElementById('chk-use-points').checked;
+            const pointsOff = (usePoints && afterCoupon > 0) ? Math.min(appState.userPoints, afterCoupon) : 0;
+            const finalTotal = Math.max(0, afterCoupon - pointsOff);
+
+            document.getElementById('cart-sum-subtotal').textContent = `NT$ ${subtotal}`;
+            document.getElementById('cart-sum-coupon').textContent = `- NT$ ${couponOff}`;
+            document.getElementById('cart-sum-points').textContent = `- NT$ ${pointsOff}`;
+            document.getElementById('cart-sum-total').textContent = `NT$ ${finalTotal}`;
+        }
+
+        function confirmCartCheckout() {
+            if (appState.cart.length === 0) {
+                showGlobalToast('購書袋內尚無書籍喔！');
+                return;
+            }
+
+            const subtotal = appState.cart.reduce((sum, item) => {
+                const b = CATALOG_BOOKS.find(x => x.id === item.bookId);
+                return sum + b.price * item.qty;
+            }, 0);
+
+            const couponOff = Math.min(appState.couponDiscount, subtotal);
+            const afterCoupon = Math.max(0, subtotal - couponOff);
+            const usePoints = document.getElementById('chk-use-points').checked;
+            const pointsUsed = usePoints ? Math.min(appState.userPoints, afterCoupon) : 0;
+            const finalTotal = Math.max(0, afterCoupon - pointsUsed);
+
+            if (pointsUsed > 0) {
+                appState.userPoints -= pointsUsed;
+            }
+
+            const summaryText = appState.cart.map(item => {
+                const b = CATALOG_BOOKS.find(x => x.id === item.bookId);
+                return `《${b.title}》x${item.qty}`;
+            }).join('、');
+
+            const todayStr = new Date().toISOString().slice(0, 10);
+            const orderId = `#ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+            const noteText = pointsUsed > 0 ? `已折抵閱讀點數 ${pointsUsed} 點` : '線上購書結帳完成';
+
+            const orderHTML = `
+                <div class="p-4 rounded-xl bg-latte/50 border border-caramel/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-xs font-bold text-espresso">${orderId}</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px]">備書中</span>
+                        </div>
+                        <p class="text-sm font-medium text-cocoa mt-1">${summaryText}</p>
+                        <span class="text-xs text-muted">訂購日期：${todayStr} ｜ ${noteText}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-sm font-bold text-cocoa block">NT$ ${finalTotal}</span>
+                        <span class="text-[11px] text-espresso">已寫入我的帳戶</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('acc-tab-orders').insertAdjacentHTML('afterbegin', orderHTML);
+
+            appState.cart = [];
+            appState.couponDiscount = 0;
+            document.getElementById('cart-coupon-input').value = '';
+            document.getElementById('cart-coupon-msg').classList.add('hidden');
+            document.getElementById('chk-use-points').checked = false;
+
+            syncAllBadges();
+            renderCartDrawer();
+            closeCartDrawer();
+            showGlobalToast('結帳完成！訂單已同步至「我的帳戶」');
+        }
+
+        // 12. 我的帳戶：每日簽到、書籤抽籤、三頁籤與個人資料儲存
+        const LOTTERY_POOL = [
+            { title: "特賞金籤 · 星辰小王子", points: 80, verse: "「所有的大人都曾經是小孩，今日你將遇見意想不到的靈感！」" },
+            { title: "大吉 · 晨光手沖籤", points: 50, verse: "「今日宜翻開一本溫柔的小說，好運正隨咖啡香氣緩緩升起。」" },
+            { title: "中吉 · 靜巷書頁籤", points: 30, verse: "「在字裡行間停下腳步，你尋找的答案就藏在下一頁。」" },
+            { title: "小吉 · 午後微風籤", points: 15, verse: "「給自己十五分鐘的留白，讓思緒像雲朵一樣自由舒展。」" }
+        ];
+
+        function performDailyCheckin() {
+            if (appState.checkedInToday) {
+                showGlobalToast('今天已經簽到過囉，明天再來領取點數吧！');
+                return;
+            }
+            appState.checkedInToday = true;
+            appState.checkinStreak += 1;
+            appState.userPoints += 20;
+
+            const btn = document.getElementById('btn-checkin');
+            btn.textContent = '今日已簽到 ✓ (+20 點)';
+            btn.classList.remove('bg-espresso', 'hover:bg-espressoHover');
+            btn.classList.add('bg-emerald-700');
+
+            document.getElementById('acc-streak-label').textContent = `已連續 ${appState.checkinStreak} 天`;
+            syncAllBadges();
+            renderCartDrawer();
+            showGlobalToast('每日簽到成功！獲得 +20 閱讀點數');
+        }
+
+        function performDailyLottery() {
+            if (appState.lotteryDrawnToday) {
+                showGlobalToast('今日已完成書籤抽籤，點數已匯入您的帳戶！');
+                return;
+            }
+            const tube = document.getElementById('lottery-tube');
+            const btn = document.getElementById('btn-lottery');
+            const output = document.getElementById('lottery-output');
+
+            tube.classList.remove('shake-active');
+            void tube.offsetWidth;
+            tube.classList.add('shake-active');
+
+            btn.disabled = true;
+            btn.textContent = '搖籤中...';
+
+            setTimeout(() => {
+                appState.lotteryDrawnToday = true;
+                const draw = LOTTERY_POOL[Math.floor(Math.random() * LOTTERY_POOL.length)];
+                appState.userPoints += draw.points;
+
+                output.innerHTML = `<strong class="text-espresso">${draw.title}（+${draw.points} 點）</strong><br><span class="text-cocoa">${draw.verse}</span>`;
+                btn.textContent = `今日已抽籤 ✓ (+${draw.points} 點)`;
+                btn.classList.remove('bg-caramel', 'hover:bg-espresso');
+                btn.classList.add('bg-emerald-700');
+                btn.disabled = false;
+
+                syncAllBadges();
+                renderCartDrawer();
+                showGlobalToast(`恭喜抽中「${draw.title}」，獲得 +${draw.points} 點數！`);
+            }, 650);
+        }
+
+        function resetDailyTasks() {
+            appState.checkedInToday = false;
+            appState.lotteryDrawnToday = false;
+
+            const btnCheckin = document.getElementById('btn-checkin');
+            btnCheckin.textContent = '立即簽到領 +20 點';
+            btnCheckin.classList.add('bg-espresso', 'hover:bg-espressoHover');
+            btnCheckin.classList.remove('bg-emerald-700');
+
+            const btnLottery = document.getElementById('btn-lottery');
+            btnLottery.textContent = '抽取今日書籤';
+            btnLottery.classList.add('bg-caramel', 'hover:bg-espresso');
+            btnLottery.classList.remove('bg-emerald-700');
+
+            document.getElementById('lottery-output').textContent = '搖動籤筒，抽出今日專屬書籤詩句與隨機閱讀點數！';
+            showGlobalToast('已重置今日簽到與抽籤任務，可再次體驗！');
+        }
+
+        function switchAccountTab(tabName, btnEl) {
+            document.querySelectorAll('.acc-tab').forEach(tab => {
+                tab.classList.remove('font-bold', 'text-espresso', 'border-espresso');
+                tab.classList.add('font-medium', 'text-muted', 'border-transparent');
+            });
+            if (btnEl) {
+                btnEl.classList.add('font-bold', 'text-espresso', 'border-espresso');
+                btnEl.classList.remove('font-medium', 'text-muted', 'border-transparent');
+            }
+
+            document.querySelectorAll('.acc-panel').forEach(panel => panel.classList.add('hidden'));
+            const activePanel = document.getElementById(`acc-tab-${tabName}`);
+            if (activePanel) {
+                activePanel.classList.remove('hidden');
+            }
+        }
+
+        function renderAccountEventsList() {
+            const box = document.getElementById('acc-tab-events');
+            if (!box) return;
+            box.innerHTML = appState.registeredEvents.map(ev => `
+                <div class="p-4 rounded-xl bg-paper border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h4 class="font-serif-tc text-sm font-bold text-cocoa">${ev.title}</h4>
+                        <span class="text-xs text-muted">${ev.date} ｜ ${ev.location}</span>
+                    </div>
+                    <span class="self-start sm:self-center px-2.5 py-1 rounded-lg bg-latte text-espresso text-xs font-medium">${ev.status}</span>
+                </div>
+            `).join('');
+        }
+
+        function saveMemberProfile(e) {
+            e.preventDefault();
+            const nameVal = document.getElementById('input-profile-name').value.trim();
+            const emailVal = document.getElementById('input-profile-email').value.trim();
+            if (nameVal) {
+                document.getElementById('acc-name-display').textContent = nameVal;
+                document.getElementById('acc-avatar').textContent = nameVal.charAt(0);
+            }
+            if (emailVal) {
+                document.getElementById('acc-email-display').textContent = emailVal;
+            }
+            showGlobalToast('個人資料已更新並儲存！');
+        }
+
+        // 13. 全站徽章同步與 Toast 提示
+        function syncAllBadges() {
+            const collectNum = appState.collectedIds.length;
+            const cartNum = appState.cart.reduce((acc, item) => acc + item.qty, 0);
+
+            document.getElementById('badge-collect-desktop').textContent = collectNum;
+            document.getElementById('badge-collect-mobile').textContent = `${collectNum} 本`;
+            document.getElementById('acc-collect-value').textContent = collectNum;
+
+            document.getElementById('badge-cart').textContent = cartNum;
+
+            document.getElementById('badge-points-desktop').textContent = `${appState.userPoints} 點`;
+            document.getElementById('badge-points-mobile').textContent = `${appState.userPoints} 點`;
+            document.getElementById('acc-points-value').textContent = appState.userPoints;
+            document.getElementById('shop-points-hint').textContent = appState.userPoints;
+            document.getElementById('cart-points-balance').textContent = appState.userPoints;
+        }
+
+        let toastTimeout = null;
+        function showGlobalToast(msg) {
+            const toastEl = document.getElementById('global-toast');
+            document.getElementById('global-toast-text').textContent = msg;
+            toastEl.classList.remove('translate-y-20', 'opacity-0');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // 14. 復古翻牌訪客計數器（從 012,846 起算並於 localStorage 累計）
+        function setupVisitorCounter() {
+            const key = 'light_latte_bookstore_visitors';
+            let count = parseInt(localStorage.getItem(key) || '12846', 10);
+            if (isNaN(count) || count < 12846) {
+                count = 12846;
+            }
+            count += 1;
+            localStorage.setItem(key, String(count));
+
+            const padded = String(count).padStart(6, '0');
+            const digitsWrap = document.getElementById('visitor-flip-digits');
+            if (digitsWrap) {
+                digitsWrap.innerHTML = padded.split('').map(d => `
+                    <span class="inline-flex items-center justify-center w-5 h-6 rounded bg-paper border border-line text-xs text-cocoa shadow-2xs">${d}</span>
+                `).join('');
+            }
+            const liveNum = document.getElementById('live-readers-num');
+            if (liveNum) {
+                liveNum.textContent = String(15 + (count % 8));
+            }
+        }
+
+        // 15. 咖啡館白噪音氛圍播放器（Web Audio API 即時合成）
+        let webAudioCtx = null;
+        let currentNoiseSource = null;
+        let currentGainNode = null;
+        let activeTrackMode = null;
+
+        function toggleAmbientPanel() {
+            document.getElementById('ambient-panel').classList.toggle('hidden');
+        }
+
+        function stopCurrentTrack() {
+            if (currentNoiseSource) {
+                try { currentNoiseSource.stop(); } catch (err) {}
+                currentNoiseSource.disconnect();
+                currentNoiseSource = null;
+            }
+            activeTrackMode = null;
+            document.querySelectorAll('.ambient-track-btn').forEach(btn => {
+                btn.classList.remove('bg-espresso', 'text-white', 'border-espresso');
+                btn.classList.add('bg-paper', 'text-cocoa', 'border-line');
+                const st = btn.querySelector('.track-status');
+                if (st) {
+                    st.textContent = '點擊播放';
+                    st.classList.remove('text-white');
+                    st.classList.add('text-muted');
+                }
+            });
+            document.getElementById('ambient-pill-text').textContent = '咖啡館白噪音';
+        }
+
+        function toggleAmbientTrack(mode) {
+            if (activeTrackMode === mode) {
+                stopCurrentTrack();
+                showGlobalToast('已暫停咖啡館白噪音');
+                return;
+            }
+
+            stopCurrentTrack();
+
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!webAudioCtx) {
+                webAudioCtx = new AudioCtx();
+            }
+            if (webAudioCtx.state === 'suspended') {
+                webAudioCtx.resume();
+            }
+
+            const bufferLen = webAudioCtx.sampleRate * 3;
+            const buffer = webAudioCtx.createBuffer(1, bufferLen, webAudioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            let lastVal = 0;
+
+            for (let i = 0; i < bufferLen; i++) {
+                const white = Math.random() * 2 - 1;
+                if (mode === 'rain') {
+                    data[i] = (lastVal + 0.08 * white) / 1.08;
+                } else if (mode === 'cafe') {
+                    data[i] = (lastVal + 0.03 * white) / 1.03;
+                } else {
+                    const spark = Math.random() > 0.996 ? (Math.random() * 1.4 - 0.7) : 0;
+                    data[i] = ((lastVal + 0.02 * white) / 1.02) + spark * 0.25;
+                }
+                lastVal = data[i];
+                data[i] *= 2.2;
+            }
+
+            const source = webAudioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.loop = true;
+
+            const filter = webAudioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = mode === 'rain' ? 920 : (mode === 'cafe' ? 430 : 610);
+
+            currentGainNode = webAudioCtx.createGain();
+            const sliderVal = parseFloat(document.getElementById('ambient-vol-slider').value || '0.35');
+            currentGainNode.gain.value = sliderVal * 0.28;
+
+            source.connect(filter);
+            filter.connect(currentGainNode);
+            currentGainNode.connect(webAudioCtx.destination);
+            source.start(0);
+
+            currentNoiseSource = source;
+            activeTrackMode = mode;
+
+            const activeBtn = document.getElementById(`track-btn-${mode}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-espresso', 'text-white', 'border-espresso');
+                activeBtn.classList.remove('bg-paper', 'text-cocoa', 'border-line');
+                const st = activeBtn.querySelector('.track-status');
+                if (st) {
+                    st.textContent = '播放中 ♪';
+                    st.classList.add('text-white');
+                    st.classList.remove('text-muted');
+                }
+            }
+
+            const names = { rain: '窗外雨聲中', cafe: '咖啡館低語中', fire: '壁爐暖火中' };
+            document.getElementById('ambient-pill-text').textContent = names[mode];
+            showGlobalToast(`已開啟「${names[mode]}」白噪音`);
+        }
+
+        function setAmbientVolume(val) {
+            if (currentGainNode) {
+                currentGainNode.gain.value = parseFloat(val) * 0.28;
+            }
+        }
+
+        // 16. 頁面載入初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+            renderAllBookGrids();
+            renderEventsGrid('all');
+            renderAccountEventsList();
+            syncAllBadges();
+            setupVisitorCounter();
+            renderTarotDeck(false);
+            setupSlidingInteractions();
+            switchPage('home');
+        });
+    </script>
+</body>
+</html>
